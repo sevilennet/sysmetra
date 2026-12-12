@@ -36,7 +36,7 @@ public static class AutoStart
         if (on)
         {
             string exe = Environment.ProcessPath ?? "";
-            r = Run($"/Create /F /TN {TaskName} /SC ONLOGON /RL HIGHEST /TR \"\\\"{exe}\\\"\"");
+            r = Run($"/Create /F /TN {TaskName} /SC ONLOGON /RL HIGHEST /TR \"\\\"{exe}\\\" --tray\"");
         }
         else
         {

@@ -7,3 +7,15 @@ local.properties
 .env
 *.pfx
 *.snk
+bin_u/
+obj_u/
+bin_v/
+obj_v/
+bin_w/
+obj_w/
+bin_x/
+obj_x/
+bin_y/
+obj_y/
+bin_z/
+obj_z/

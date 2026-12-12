@@ -2,6 +2,16 @@ using LibreHardwareMonitor.Hardware;
 
 namespace SevilenMonitor.Sensors;
 
+public sealed class FanInfo
+{
+    public string Name = "", Source = "";
+    public int Value;                 // devir (rpm) ya da sıvı sıcaklığı (°C)
+    public bool IsPump, IsTemp;
+    public string Key = "";           // donanım kimliği + ad (denetim eşlemesi için)
+    public bool CanControl;           // yazılımdan hız verilebiliyor mu
+    public int ControlPct = -1;       // şu anki PWM yüzdesi (biliniyorsa)
+}
+
 public sealed class DiskInfo
 {
     public string Brand = "", Model = "";
@@ -15,10 +25,14 @@ public sealed class DiskInfo
 public sealed class Snapshot
 {
     public int CpuTemp, GpuTemp, CpuLoad, GpuLoad, MemLoad, BoardTemp;
-    public int FanRpm, CpuPowerW;
+    public int FanRpm, CpuPowerW, GpuPowerW;
+    public bool GpuPowerOk;
+    public double GpuMemUsedMB, GpuMemTotalMB;   // ekran kartı belleği (VRAM)
+    public bool GpuMemOk;
     public int DiskTemp;                        // en sıcak disk
     public bool DiskTempOk;
     public List<DiskInfo> DiskList = new();
+    public List<FanInfo> FanList = new();
     public double CpuClockMHz;
     public string CpuName = "", GpuName = "", BoardName = "";
     public bool CpuTempOk, GpuTempOk;
@@ -43,7 +57,7 @@ public sealed class SensorHub : IDisposable
             IsGpuEnabled = true,
             IsMemoryEnabled = true,
             IsMotherboardEnabled = true,
-            IsControllerEnabled = false,
+            IsControllerEnabled = true,   // AIO/pompa/fan denetleyicileri (Corsair, NZXT, Aquacomputer vb., salt okuma)
             IsNetworkEnabled = false,
             IsStorageEnabled = true,
         };
@@ -62,6 +76,27 @@ public sealed class SensorHub : IDisposable
             foreach (var x in Walk(s)) yield return x;
     }
 
+    private bool _diskRead;
+    private readonly Dictionary<string, ISensor> _controls = new();
+
+    /// <summary>Hiçbir fan/pompa bunun altına indirilemez: fanlar asla tamamen kapatılamaz.</summary>
+    public const int MinFanPct = 35;
+
+    /// <summary>Bir fana/pompaya yazılımdan hız verir (yüzde, en az MinFanPct). Desteklenmiyorsa false döner.</summary>
+    public bool SetFan(string key, float percent)
+    {
+        if (!_controls.TryGetValue(key, out var s) || s.Control == null) return false;
+        try { s.Control.SetSoftware(Math.Clamp(percent, MinFanPct, 100)); return true; }
+        catch { return false; }
+    }
+
+    /// <summary>Tüm fanları donanımın/BIOS'un kendi otomatik eğrisine geri verir.</summary>
+    public void ResetFans()
+    {
+        foreach (var s in _controls.Values)
+            try { s.Control?.SetDefault(); } catch { }
+    }
+
     /// <summary>Tanı: SM_DUMP ortam değişkeniyle tüm disk sensörlerini dosyaya yazar.</summary>
     public void DumpAll(string path)
     {
@@ -70,9 +105,8 @@ public sealed class SensorHub : IDisposable
             foreach (var x in Walk(h))
             {
                 x.Update();
-                if (x.HardwareType != HardwareType.Storage) continue;
-                foreach (var s in x.Sensors)
-                    sb.AppendLine($"{x.Name} | {s.SensorType} | {s.Name} | {s.Value}");
+                foreach (var s in x.Sensors.Where(s => s.SensorType is SensorType.Fan or SensorType.Control or SensorType.SmallData))
+                    sb.AppendLine($"{x.HardwareType} | {x.Name} | {s.SensorType} | {s.Name} | {s.Value} | ctl={(s.Control != null)}");
             }
         System.IO.File.WriteAllText(path, sb.ToString());
     }
@@ -107,8 +141,15 @@ public sealed class SensorHub : IDisposable
         var all = new List<IHardware>();
         // Her donanım TEK kez güncellenir (Walk kökü de verir). Art arda iki güncelleme,
         // güç gibi zaman farkına dayalı sensörlerde 0 W / anlamsız değer üretiyordu.
+        // Diskler (SMART okuması) pahalıdır: yalnızca program açılırken BİR kez okunur, sonra tekrar okunmaz.
+        bool diskDue = !_diskRead;
+        _diskRead = true;
         foreach (var h in _pc.Hardware)
-            foreach (var x in Walk(h)) { x.Update(); all.Add(x); }
+            foreach (var x in Walk(h))
+            {
+                if (x.HardwareType != HardwareType.Storage || diskDue) x.Update();
+                all.Add(x);
+            }
 
         // --- CPU ---
         var cpu = all.FirstOrDefault(h => h.HardwareType == HardwareType.Cpu);
@@ -146,6 +187,25 @@ public sealed class SensorHub : IDisposable
             var gl = gpu.Sensors.FirstOrDefault(s => s.SensorType == SensorType.Load && s.Name.Contains("Core"))
                      ?? gpu.Sensors.FirstOrDefault(s => s.SensorType == SensorType.Load);
             snap.GpuLoad = I(gl?.Value);
+            // Ekran kartı gücü: sürücünün bildirdiği "Package"/"Total Board Power"; yoksa ilk güç sensörü
+            var gpw = gpu.Sensors.Where(s => s.SensorType == SensorType.Power && s.Value.HasValue).ToList();
+            var gp = gpw.FirstOrDefault(s => s.Name.Contains("Board", StringComparison.OrdinalIgnoreCase))
+                     ?? gpw.FirstOrDefault(s => s.Name.Contains("Package", StringComparison.OrdinalIgnoreCase))
+                     ?? gpw.FirstOrDefault();
+            if (gp != null) { snap.GpuPowerW = I(gp.Value); snap.GpuPowerOk = true; }
+
+            // Ekran kartı belleği: ayrılmış (dedicated) VRAM tercih edilir; MB cinsinden
+            var vmem = gpu.Sensors.Where(s => s.SensorType == SensorType.SmallData && s.Value.HasValue).ToList();
+            bool Has(ISensor s, string w) => s.Name.Contains(w, StringComparison.OrdinalIgnoreCase);
+            var mUsed = vmem.FirstOrDefault(s => Has(s, "Dedicated") && Has(s, "Used")) ?? vmem.FirstOrDefault(s => Has(s, "Memory Used"));
+            var mTotal = vmem.FirstOrDefault(s => Has(s, "Dedicated") && Has(s, "Total")) ?? vmem.FirstOrDefault(s => Has(s, "Memory Total"));
+            var mFree = vmem.FirstOrDefault(s => Has(s, "Memory Free"));
+            if (mUsed != null)
+            {
+                snap.GpuMemUsedMB = mUsed.Value!.Value;
+                snap.GpuMemTotalMB = mTotal?.Value ?? (mFree?.Value is float fr ? snap.GpuMemUsedMB + fr : 0);
+                snap.GpuMemOk = true;
+            }
         }
 
         // --- Bellek ---
@@ -195,6 +255,31 @@ public sealed class SensorHub : IDisposable
                              .Where(s => s.SensorType == SensorType.Fan && s.Value.HasValue)
                              .ToList();
         foreach (var f in fans) snap.FanNames.Add($"{f.Name}: {I(f.Value)}");
+
+        // Evrensel liste: anakart yuvaları + ekran kartı + AIO/pompa denetleyicileri (varsa) — her fan ve pompa
+        foreach (var h in all)
+        {
+            foreach (var s in h.Sensors)
+            {
+                if (!s.Value.HasValue) continue;
+                bool isFan = s.SensorType == SensorType.Fan;
+                bool coolant = s.SensorType == SensorType.Temperature &&
+                               (s.Name.Contains("Coolant", StringComparison.OrdinalIgnoreCase) || s.Name.Contains("Liquid", StringComparison.OrdinalIgnoreCase)
+                                || s.Name.Contains("Water", StringComparison.OrdinalIgnoreCase));
+                if (!isFan && !coolant) continue;
+                string src = h.HardwareType is HardwareType.SuperIO or HardwareType.Motherboard or HardwareType.EmbeddedController ? "" : h.Name;
+                string key = h.Identifier + "|" + s.Name;
+                // Aynı donanımda aynı adlı "Control" sensörü varsa bu fana yazılımdan hız verilebilir
+                var ctl = isFan ? h.Sensors.FirstOrDefault(c => c.SensorType == SensorType.Control && c.Name == s.Name && c.Control != null) : null;
+                if (ctl != null) _controls[key] = ctl;
+                snap.FanList.Add(new FanInfo
+                {
+                    Name = s.Name, Source = src, Value = I(s.Value), IsTemp = !isFan, Key = key,
+                    IsPump = s.Name.Contains("Pump", StringComparison.OrdinalIgnoreCase) || s.Name.Contains("AIO", StringComparison.OrdinalIgnoreCase),
+                    CanControl = ctl != null, ControlPct = ctl?.Value.HasValue == true ? I(ctl.Value) : -1,
+                });
+            }
+        }
         var fan = fans.FirstOrDefault(s => s.Name.Contains("CPU", StringComparison.OrdinalIgnoreCase) && s.Value > 0)
                   ?? fans.FirstOrDefault(s => s.Name.Contains("Pump", StringComparison.OrdinalIgnoreCase) && s.Value > 0)
                   ?? fans.FirstOrDefault(s => s.Value > 0);

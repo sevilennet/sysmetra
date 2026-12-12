@@ -24,7 +24,11 @@ try {
     # Başlat menüsü kısayolu
     $lnk = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Sevilen Monitor.lnk'
     $sh = New-Object -ComObject WScript.Shell
-    $s = $sh.CreateShortcut($lnk); $s.TargetPath = $exe; $s.WorkingDirectory = $dir; $s.Description = 'Sevilen Monitor'; $s.Save()
+    # Kısayol, yüksek yetkili "SevilenMonitor" görevini çalıştırır: elle açarken de UAC sorusu çıkmaz.
+    $s = $sh.CreateShortcut($lnk)
+    $s.TargetPath = Join-Path $env:SystemRoot 'System32\schtasks.exe'
+    $s.Arguments = '/run /tn "SevilenMonitorOpen"'
+    $s.IconLocation = "$exe,0"; $s.WindowStyle = 7; $s.WorkingDirectory = $dir; $s.Description = 'Sevilen Monitor'; $s.Save()
 
     # Programlar ve Özellikler kaydı
     $k = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\SevilenMonitor'
@@ -40,11 +44,14 @@ try {
     New-ItemProperty -Path $k -Name NoRepair -Value 1 -PropertyType DWord -Force | Out-Null
 
     # Windows açılışında UAC sormadan başlat (en yüksek ayrıcalıklı görev). Uygulama içindeki anahtardan kapatılabilir.
-    $act = New-ScheduledTaskAction -Execute $exe -WorkingDirectory $dir
+    $act = New-ScheduledTaskAction -Execute $exe -Argument '--tray' -WorkingDirectory $dir
     $trg = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
     $pri = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Highest
     $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero)
     Register-ScheduledTask -TaskName 'SevilenMonitor' -Action $act -Trigger $trg -Principal $pri -Settings $set -Force | Out-Null
+    # Başlat menüsü kısayolu için tetikleyicisiz görev: elle açarken pencere görünür, UAC sorulmaz
+    $act2 = New-ScheduledTaskAction -Execute $exe -WorkingDirectory $dir
+    Register-ScheduledTask -TaskName 'SevilenMonitorOpen' -Action $act2 -Principal $pri -Settings $set -Force | Out-Null
 
     [void][Windows.Forms.MessageBox]::Show("Kurulum tamamlandı.`n`nBaşlat menüsünden 'Sevilen Monitor' ile açabilirsiniz.`n`nNot: Eski 'ARC Monitor' ve 'CPU COOLER' yazılımları açıkken Sevilen Monitor ekranlara veri göndermez (çakışmayı önlemek için).", 'Sevilen Monitor', 'OK', 'Information')
 }

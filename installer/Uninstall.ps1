@@ -8,7 +8,8 @@ if (-not ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal
 $dir = Split-Path -Parent $PSCommandPath
 Get-Process SevilenMonitor | ForEach-Object { [void]$_.CloseMainWindow(); Start-Sleep -Seconds 2 }
 Get-Process SevilenMonitor | Stop-Process -Force
-Unregister-ScheduledTask -TaskName 'SevilenMonitor' -Confirm:$false
+Unregister-ScheduledTask -TaskName 'SevilenMonitor' -Confirm:$false -ErrorAction SilentlyContinue
+Unregister-ScheduledTask -TaskName 'SevilenMonitorOpen' -Confirm:$false -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Sevilen Monitor.lnk') -Force
 Remove-Item 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\SevilenMonitor' -Recurse -Force
 # Kullanıcı ayarları (%AppData%\SevilenMonitor) bilerek silinmez.

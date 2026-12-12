@@ -5,8 +5,19 @@ namespace SevilenMonitor.Devices;
 /// <summary>HID cihazına bağlanan ortak taban: bul, aç, rapor yaz, kopunca yeniden dene.</summary>
 public abstract class HidDisplay : IDisposable
 {
-    private readonly int _vid, _pid;
+    private int _vid, _pid;
     private RawHid.Link _link;
+    public int Vid => _vid;
+    public int Pid => _pid;
+
+    /// <summary>Aynı protokolü konuşan farklı OEM cihazlar için kimliği değiştirir ve bağlantıyı yeniler.</summary>
+    public void SetId(int vid, int pid)
+    {
+        if (vid == _vid && pid == _pid) return;
+        _vid = vid; _pid = pid;
+        try { _link?.Dispose(); } catch { }
+        _link = null; _nextTry = DateTime.MinValue; Present = false;
+    }
     private DateTime _nextTry = DateTime.MinValue;
 
     public string Name { get; }

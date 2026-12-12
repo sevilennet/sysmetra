@@ -1,7 +1,46 @@
+using System.Threading;
 using System.Windows;
 
 namespace SevilenMonitor;
 
 public partial class App : Application
 {
+    private Mutex _single;
+    private EventWaitHandle _show;
+
+    /// <summary>
+    /// Tek örnek: iki kopya aynı anda ekranlara yazarsa çakışır (ör. otomatik başlatma + elle açış).
+    /// Geliştirme/test için "--multi" parametresi bu denetimi atlar.
+    /// </summary>
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        bool multi = e.Args.Contains("--multi");
+        if (!multi)
+        {
+            _single = new Mutex(true, @"Global\SevilenMonitor.SingleInstance", out bool created);
+            if (!created)
+            {
+                // Zaten çalışıyor: ikinci kopya açılmaz, çalışan kopyadan pencereyi göstermesi istenir (tepsiden çıkar).
+                try { using var ev = EventWaitHandle.OpenExisting(@"Global\SevilenMonitor.Show"); ev.Set(); } catch { }
+                Shutdown(); return;
+            }
+            _show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Global\SevilenMonitor.Show");
+            var th = new Thread(() =>
+            {
+                while (_show.WaitOne())
+                    Dispatcher.BeginInvoke(new Action(() => (MainWindow as MainWindow)?.ShowFromOutside()));
+            }) { IsBackground = true, Name = "show-signal" };
+            th.Start();
+        }
+        // Arka plan animasyonları 15 kare/sn ile sınırlı (çok yavaş sürüklenen ışıklar için yeterli): GPU/CPU yükünü düşük tutar
+        System.Windows.Media.Animation.Timeline.DesiredFrameRateProperty.OverrideMetadata(
+            typeof(System.Windows.Media.Animation.Timeline), new FrameworkPropertyMetadata(15));
+        base.OnStartup(e);
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        try { _single?.ReleaseMutex(); _single?.Dispose(); } catch { }
+        base.OnExit(e);
+    }
 }

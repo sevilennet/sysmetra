@@ -198,6 +198,123 @@ public sealed class Loc : INotifyPropertyChanged
     };
     private static readonly string[] ExtraKeys = { "disks", "health", "health_na", "used" };
 
+    // Hakkında penceresi: about, about_case_d, about_cooler_d, about_note, about_ids, about_custom, apply, reset, about_compat, close
+    private static readonly string[] Extra2Keys = { "about", "about_case_d", "about_cooler_d", "about_note", "about_ids", "about_custom", "apply", "reset", "about_compat", "close" };
+    private static readonly Dictionary<string, string[]> Extra2 = new()
+    {
+        ["tr"] = new[] { "Hakkında", "Kasa ekranı: TM1721 segment ekran (USB HID). CPU ve GPU sıcaklığını, CPU ve GPU kullanımını gösterir; °C/°F; 200 ms'de bir güncellenir.", "Soğutucu ekranı (USB HID). Saniyede bir 9 değer alır:", "Ekranda gerçekte neyin çizildiğine cihazın kendi yazılımı karar verir. Bu liste orijinal programların veri paketinden çıkarılmıştır. Değerler 0–255; fan ve güç 16 bit.", "Bağlı USB HID cihazları", "Cihaz kimliği (VID:PID, onaltılık)", "Uygula", "Varsayılan", "ARC Monitor veya CPU COOLER V4.0 ile çalışan her OEM cihazla çalışır. Cihazınızın kimliği farklıysa aşağıya yazın.", "Kapat" },
+        ["en"] = new[] { "About", "Case display: TM1721 segment display (USB HID). Shows CPU and GPU temperature and CPU and GPU usage; °C/°F; refreshed every 200 ms.", "Cooler display (USB HID). Receives 9 values once per second:", "What the screen actually draws is decided by the device's own firmware. This list comes from the original programs' data packet. Values are 0–255; fan and power are 16-bit.", "Connected USB HID devices", "Device ID (VID:PID, hex)", "Apply", "Default", "Works with any OEM unit that runs ARC Monitor or CPU COOLER V4.0. If your unit uses a different ID, enter it below.", "Close" },
+        ["de"] = new[] { "Info", "Gehäuse-Display: TM1721-Segmentanzeige (USB HID). Zeigt CPU- und GPU-Temperatur sowie CPU- und GPU-Auslastung; °C/°F; Aktualisierung alle 200 ms.", "Kühler-Display (USB HID). Empfängt einmal pro Sekunde 9 Werte:", "Was die Anzeige tatsächlich darstellt, bestimmt die Firmware des Geräts. Diese Liste stammt aus dem Datenpaket der Originalprogramme. Werte 0–255; Lüfter und Leistung 16 Bit.", "Verbundene USB-HID-Geräte", "Geräte-ID (VID:PID, hex)", "Anwenden", "Standard", "Funktioniert mit jedem OEM-Gerät, das ARC Monitor oder CPU COOLER V4.0 nutzt. Hat Ihr Gerät eine andere ID, tragen Sie sie unten ein.", "Schließen" },
+        ["fr"] = new[] { "À propos", "Écran du boîtier : afficheur à segments TM1721 (USB HID). Affiche la température et l’utilisation du CPU et du GPU ; °C/°F ; mise à jour toutes les 200 ms.", "Écran du refroidisseur (USB HID). Reçoit 9 valeurs par seconde :", "Ce que l’écran dessine réellement dépend du micrologiciel de l’appareil. Cette liste provient du paquet de données des programmes d’origine. Valeurs 0–255 ; ventilateur et puissance sur 16 bits.", "Appareils USB HID connectés", "ID de l’appareil (VID:PID, hex)", "Appliquer", "Par défaut", "Fonctionne avec tout appareil OEM utilisant ARC Monitor ou CPU COOLER V4.0. Si l’ID de votre appareil diffère, saisissez-le ci-dessous.", "Fermer" },
+        ["es"] = new[] { "Acerca de", "Pantalla de la caja: display de segmentos TM1721 (USB HID). Muestra temperatura y uso de CPU y GPU; °C/°F; se actualiza cada 200 ms.", "Pantalla del disipador (USB HID). Recibe 9 valores por segundo:", "Lo que la pantalla dibuja lo decide el firmware del propio dispositivo. Esta lista procede del paquete de datos de los programas originales. Valores 0–255; ventilador y potencia en 16 bits.", "Dispositivos USB HID conectados", "ID del dispositivo (VID:PID, hex)", "Aplicar", "Predeterminado", "Funciona con cualquier equipo OEM que use ARC Monitor o CPU COOLER V4.0. Si su equipo usa otro ID, introdúzcalo abajo.", "Cerrar" },
+        ["it"] = new[] { "Informazioni", "Display del case: display a segmenti TM1721 (USB HID). Mostra temperatura e utilizzo di CPU e GPU; °C/°F; aggiornamento ogni 200 ms.", "Display del dissipatore (USB HID). Riceve 9 valori al secondo:", "Ciò che lo schermo disegna davvero lo decide il firmware del dispositivo. Questo elenco deriva dal pacchetto dati dei programmi originali. Valori 0–255; ventola e potenza a 16 bit.", "Dispositivi USB HID collegati", "ID dispositivo (VID:PID, hex)", "Applica", "Predefinito", "Funziona con qualsiasi dispositivo OEM che usa ARC Monitor o CPU COOLER V4.0. Se il tuo dispositivo ha un ID diverso, inseriscilo qui sotto.", "Chiudi" },
+        ["pt"] = new[] { "Sobre", "Ecrã da caixa: display de segmentos TM1721 (USB HID). Mostra temperatura e uso da CPU e GPU; °C/°F; atualiza a cada 200 ms.", "Ecrã do cooler (USB HID). Recebe 9 valores por segundo:", "O que o ecrã desenha de facto é decidido pelo firmware do próprio dispositivo. Esta lista vem do pacote de dados dos programas originais. Valores 0–255; ventoinha e potência em 16 bits.", "Dispositivos USB HID ligados", "ID do dispositivo (VID:PID, hex)", "Aplicar", "Predefinição", "Funciona com qualquer equipamento OEM que use o ARC Monitor ou o CPU COOLER V4.0. Se o seu usa outro ID, introduza-o abaixo.", "Fechar" },
+        ["ru"] = new[] { "О программе", "Дисплей корпуса: сегментный дисплей TM1721 (USB HID). Показывает температуру и загрузку CPU и GPU; °C/°F; обновление каждые 200 мс.", "Дисплей кулера (USB HID). Получает 9 значений раз в секунду:", "Что именно рисует экран, определяет прошивка самого устройства. Список составлен по пакету данных оригинальных программ. Значения 0–255; вентилятор и мощность — 16 бит.", "Подключённые USB HID-устройства", "ID устройства (VID:PID, hex)", "Применить", "По умолчанию", "Работает с любым OEM-устройством, использующим ARC Monitor или CPU COOLER V4.0. Если ID вашего устройства другой, введите его ниже.", "Закрыть" },
+        ["ar"] = new[] { "حول", "شاشة الهيكل: شاشة مقاطع TM1721 (USB HID). تعرض حرارة واستخدام المعالج وبطاقة الرسوميات؛ °C/°F؛ تُحدَّث كل 200 مللي ثانية.", "شاشة المبرّد (USB HID). تستقبل 9 قيم كل ثانية:", "ما تعرضه الشاشة فعلياً يحدده البرنامج الثابت للجهاز نفسه. هذه القائمة مأخوذة من حزمة بيانات البرامج الأصلية. القيم 0–255؛ المروحة والطاقة 16 بت.", "أجهزة USB HID المتصلة", "معرّف الجهاز (VID:PID، ست عشري)", "تطبيق", "افتراضي", "يعمل مع أي جهاز OEM يستخدم ARC Monitor أو CPU COOLER V4.0. إذا كان معرّف جهازك مختلفاً فأدخله أدناه.", "إغلاق" },
+        ["ja"] = new[] { "このアプリについて", "ケースディスプレイ: TM1721 セグメントディスプレイ（USB HID）。CPU/GPU の温度と使用率を表示。°C/°F、200 ms ごとに更新。", "クーラーディスプレイ（USB HID）。毎秒 9 個の値を受信:", "画面に実際に何が描画されるかはデバイス自身のファームウェアが決めます。この一覧は元のプログラムのデータパケットに基づきます。値は 0–255、ファンと電力は 16 ビット。", "接続中の USB HID デバイス", "デバイス ID（VID:PID、16 進）", "適用", "既定値", "ARC Monitor または CPU COOLER V4.0 を使う OEM 製品なら動作します。ID が異なる場合は下に入力してください。", "閉じる" },
+        ["ko"] = new[] { "정보", "케이스 디스플레이: TM1721 세그먼트 디스플레이(USB HID). CPU/GPU 온도와 사용률 표시, °C/°F, 200 ms마다 갱신.", "쿨러 디스플레이(USB HID). 초당 9개 값을 받습니다:", "화면에 실제로 무엇이 그려지는지는 장치 자체 펌웨어가 결정합니다. 이 목록은 원본 프로그램의 데이터 패킷에서 가져왔습니다. 값 0–255, 팬과 전력은 16비트.", "연결된 USB HID 장치", "장치 ID (VID:PID, 16진수)", "적용", "기본값", "ARC Monitor 또는 CPU COOLER V4.0을 쓰는 모든 OEM 장치에서 동작합니다. ID가 다르면 아래에 입력하세요.", "닫기" },
+        ["zh-CN"] = new[] { "关于", "机箱显示屏：TM1721 段码显示屏（USB HID）。显示 CPU 和 GPU 的温度与使用率；°C/°F；每 200 毫秒刷新。", "散热器显示屏（USB HID）。每秒接收 9 个数值：", "屏幕实际显示什么由设备自身固件决定。此列表来自原版程序的数据包。数值 0–255；风扇和功耗为 16 位。", "已连接的 USB HID 设备", "设备 ID（VID:PID，十六进制）", "应用", "默认", "适用于任何使用 ARC Monitor 或 CPU COOLER V4.0 的 OEM 设备。如果您的设备 ID 不同，请在下方填写。", "关闭" },
+        ["zh-TW"] = new[] { "關於", "機殼顯示器：TM1721 段碼顯示器（USB HID）。顯示 CPU 與 GPU 的溫度與使用率；°C/°F；每 200 毫秒更新。", "散熱器顯示器（USB HID）。每秒接收 9 個數值：", "螢幕實際顯示什麼由裝置自身韌體決定。此清單來自原版程式的資料封包。數值 0–255；風扇與功耗為 16 位元。", "已連線的 USB HID 裝置", "裝置 ID（VID:PID，十六進位）", "套用", "預設", "適用於任何使用 ARC Monitor 或 CPU COOLER V4.0 的 OEM 裝置。若您的裝置 ID 不同，請在下方輸入。", "關閉" },
+        ["nl"] = new[] { "Over", "Kastdisplay: TM1721-segmentdisplay (USB HID). Toont CPU- en GPU-temperatuur en -gebruik; °C/°F; ververst elke 200 ms.", "Koelerdisplay (USB HID). Ontvangt 9 waarden per seconde:", "Wat het scherm werkelijk tekent, bepaalt de firmware van het apparaat zelf. Deze lijst komt uit het datapakket van de originele programma’s. Waarden 0–255; ventilator en vermogen 16-bit.", "Verbonden USB HID-apparaten", "Apparaat-ID (VID:PID, hex)", "Toepassen", "Standaard", "Werkt met elk OEM-apparaat dat ARC Monitor of CPU COOLER V4.0 gebruikt. Heeft uw apparaat een andere ID, vul die hieronder in.", "Sluiten" },
+        ["pl"] = new[] { "Informacje", "Wyświetlacz obudowy: wyświetlacz segmentowy TM1721 (USB HID). Pokazuje temperaturę i użycie CPU oraz GPU; °C/°F; odświeżanie co 200 ms.", "Wyświetlacz chłodzenia (USB HID). Odbiera 9 wartości na sekundę:", "To, co ekran faktycznie rysuje, określa firmware samego urządzenia. Lista pochodzi z pakietu danych oryginalnych programów. Wartości 0–255; wentylator i moc 16-bitowe.", "Podłączone urządzenia USB HID", "ID urządzenia (VID:PID, hex)", "Zastosuj", "Domyślne", "Działa z każdym urządzeniem OEM używającym ARC Monitor lub CPU COOLER V4.0. Jeśli Twoje ma inny ID, wpisz go poniżej.", "Zamknij" },
+        ["cs"] = new[] { "O programu", "Displej skříně: segmentový displej TM1721 (USB HID). Zobrazuje teplotu a využití CPU a GPU; °C/°F; obnova každých 200 ms.", "Displej chladiče (USB HID). Přijímá 9 hodnot za sekundu:", "Co displej skutečně vykreslí, určuje firmware samotného zařízení. Seznam vychází z datového paketu původních programů. Hodnoty 0–255; ventilátor a výkon 16bitové.", "Připojená zařízení USB HID", "ID zařízení (VID:PID, hex)", "Použít", "Výchozí", "Funguje s každým OEM zařízením, které používá ARC Monitor nebo CPU COOLER V4.0. Má-li vaše jiné ID, zadejte ho níže.", "Zavřít" },
+    };
+
+    // Güç kutuları: t_gpu_power, t_total_power, power_est
+    private static readonly string[] Extra3Keys = { "t_gpu_power", "t_total_power", "power_est" };
+    private static readonly Dictionary<string, string[]> Extra3 = new()
+    {
+        ["tr"] = new[] { "GPU gücü", "Tahmini toplam tüketim", "CPU + GPU + ~{0} W diğer" },
+        ["en"] = new[] { "GPU power", "Total (estimated)", "CPU + GPU + ~{0} W other" },
+        ["de"] = new[] { "GPU-Leistung", "Gesamt (geschätzt)", "CPU + GPU + ca. {0} W Rest" },
+        ["fr"] = new[] { "Puissance GPU", "Total (estimé)", "CPU + GPU + ~{0} W autres" },
+        ["es"] = new[] { "Potencia GPU", "Total (estimado)", "CPU + GPU + ~{0} W resto" },
+        ["it"] = new[] { "Potenza GPU", "Totale (stimato)", "CPU + GPU + ~{0} W altro" },
+        ["pt"] = new[] { "Potência da GPU", "Total (estimado)", "CPU + GPU + ~{0} W resto" },
+        ["ru"] = new[] { "Мощность GPU", "Всего (оценка)", "CPU + GPU + ~{0} Вт прочее" },
+        ["ar"] = new[] { "طاقة بطاقة الرسوميات", "الإجمالي (تقديري)", "المعالج + الرسوميات + ~{0} واط أخرى" },
+        ["ja"] = new[] { "GPU電力", "合計（推定）", "CPU + GPU + 他 約{0} W" },
+        ["ko"] = new[] { "GPU 전력", "합계(추정)", "CPU + GPU + 기타 약 {0} W" },
+        ["zh-CN"] = new[] { "GPU 功耗", "总计（估算）", "CPU + GPU + 其他约 {0} W" },
+        ["zh-TW"] = new[] { "GPU 功耗", "總計（估算）", "CPU + GPU + 其他約 {0} W" },
+        ["nl"] = new[] { "GPU-vermogen", "Totaal (geschat)", "CPU + GPU + ~{0} W overig" },
+        ["pl"] = new[] { "Moc GPU", "Razem (szac.)", "CPU + GPU + ~{0} W reszta" },
+        ["cs"] = new[] { "Výkon GPU", "Celkem (odhad)", "CPU + GPU + ~{0} W ostatní" },
+    };
+
+    // Sistem tepsisi: tray_switch, tray_open, tray_exit
+    private static readonly string[] Extra4Keys = { "tray_switch", "tray_open", "tray_exit" };
+    private static readonly Dictionary<string, string[]> Extra4 = new()
+    {
+        ["tr"] = new[] { "Sistem saati yanında küçük başlat", "Aç", "Çıkış" },
+        ["en"] = new[] { "Start in tray (next to the clock)", "Open", "Exit" },
+        ["de"] = new[] { "Im Infobereich starten (neben der Uhr)", "Öffnen", "Beenden" },
+        ["fr"] = new[] { "Démarrer dans la zone de notification (près de l’horloge)", "Ouvrir", "Quitter" },
+        ["es"] = new[] { "Iniciar en la bandeja (junto al reloj)", "Abrir", "Salir" },
+        ["it"] = new[] { "Avvia nell’area di notifica (accanto all’orologio)", "Apri", "Esci" },
+        ["pt"] = new[] { "Iniciar na bandeja (junto ao relógio)", "Abrir", "Sair" },
+        ["ru"] = new[] { "Запускать в трее (рядом с часами)", "Открыть", "Выход" },
+        ["ar"] = new[] { "البدء في صينية النظام (بجانب الساعة)", "فتح", "خروج" },
+        ["ja"] = new[] { "システムトレイで起動（時計の横）", "開く", "終了" },
+        ["ko"] = new[] { "시스템 트레이에서 시작(시계 옆)", "열기", "종료" },
+        ["zh-CN"] = new[] { "在系统托盘启动（时钟旁）", "打开", "退出" },
+        ["zh-TW"] = new[] { "在系統匣啟動（時鐘旁）", "開啟", "結束" },
+        ["nl"] = new[] { "Starten in systeemvak (naast de klok)", "Openen", "Afsluiten" },
+        ["pl"] = new[] { "Uruchamiaj w zasobniku (obok zegara)", "Otwórz", "Zakończ" },
+        ["cs"] = new[] { "Spouštět v oznamovací oblasti (u hodin)", "Otevřít", "Konec" },
+    };
+
+    // Fan kartı: fans_title, fans_idle
+    private static readonly string[] Extra5Keys = { "fans_title", "fans_idle" };
+    private static readonly Dictionary<string, string[]> Extra5 = new()
+    {
+        ["tr"] = new[] { "Fanlar ve pompa", "{0} boş/duran yuva" },
+        ["en"] = new[] { "Fans & pump", "{0} idle or empty headers" },
+        ["de"] = new[] { "Lüfter & Pumpe", "{0} leere/ruhende Anschlüsse" },
+        ["fr"] = new[] { "Ventilateurs et pompe", "{0} connecteurs vides/à l’arrêt" },
+        ["es"] = new[] { "Ventiladores y bomba", "{0} conectores vacíos/parados" },
+        ["it"] = new[] { "Ventole e pompa", "{0} connettori vuoti/fermi" },
+        ["pt"] = new[] { "Ventoinhas e bomba", "{0} conectores vazios/parados" },
+        ["ru"] = new[] { "Вентиляторы и помпа", "{0} пустых/остановленных разъёмов" },
+        ["ar"] = new[] { "المراوح والمضخة", "{0} منافذ فارغة/متوقفة" },
+        ["ja"] = new[] { "ファンとポンプ", "空き/停止 {0} 件" },
+        ["ko"] = new[] { "팬 및 펌프", "비어 있거나 정지된 {0}개" },
+        ["zh-CN"] = new[] { "风扇与水泵", "{0} 个空置/停转接口" },
+        ["zh-TW"] = new[] { "風扇與水泵", "{0} 個空置/停轉接頭" },
+        ["nl"] = new[] { "Ventilatoren & pomp", "{0} lege/stilstaande aansluitingen" },
+        ["pl"] = new[] { "Wentylatory i pompa", "{0} pustych/zatrzymanych złączy" },
+        ["cs"] = new[] { "Ventilátory a čerpadlo", "{0} prázdných/zastavených konektorů" },
+    };
+
+    // Fan kontrolü: fan_manual, fan_turbo, fan_noctl
+    private static readonly string[] Extra7Keys = { "fan_manual", "fan_turbo", "fan_noctl" };
+    private static readonly Dictionary<string, string[]> Extra7 = new()
+    {
+        ["tr"] = new[] { "Manuel", "Turbo", "Hız kontrolü desteklenmiyor" },
+        ["en"] = new[] { "Manual", "Turbo", "Speed control not available" },
+        ["de"] = new[] { "Manuell", "Turbo", "Drehzahlregelung nicht verfügbar" },
+        ["fr"] = new[] { "Manuel", "Turbo", "Contrôle de vitesse indisponible" },
+        ["es"] = new[] { "Manual", "Turbo", "Control de velocidad no disponible" },
+        ["it"] = new[] { "Manuale", "Turbo", "Controllo velocità non disponibile" },
+        ["pt"] = new[] { "Manual", "Turbo", "Controlo de velocidade indisponível" },
+        ["ru"] = new[] { "Ручной", "Турбо", "Управление скоростью недоступно" },
+        ["ar"] = new[] { "يدوي", "توربو", "التحكم بالسرعة غير متاح" },
+        ["ja"] = new[] { "手動", "ターボ", "速度制御は利用できません" },
+        ["ko"] = new[] { "수동", "터보", "속도 제어를 사용할 수 없음" },
+        ["zh-CN"] = new[] { "手动", "涡轮", "不支持转速控制" },
+        ["zh-TW"] = new[] { "手動", "渦輪", "不支援轉速控制" },
+        ["nl"] = new[] { "Handmatig", "Turbo", "Snelheidsregeling niet beschikbaar" },
+        ["pl"] = new[] { "Ręczny", "Turbo", "Regulacja prędkości niedostępna" },
+        ["cs"] = new[] { "Ruční", "Turbo", "Řízení rychlosti není dostupné" },
+    };
+
+    private static readonly Dictionary<string, string> PowerLabel = new()
+    {
+        ["tr"] = "Güç", ["en"] = "Power", ["de"] = "Leistung", ["fr"] = "Puissance", ["es"] = "Potencia", ["it"] = "Potenza",
+        ["pt"] = "Potência", ["ru"] = "Мощность", ["ar"] = "الطاقة", ["ja"] = "電力", ["ko"] = "전력", ["zh-CN"] = "功耗",
+        ["zh-TW"] = "功耗", ["nl"] = "Vermogen", ["pl"] = "Moc", ["cs"] = "Výkon",
+    };
+
     private static readonly Dictionary<string, int> Index = Keys.Select((k, i) => (k, i)).ToDictionary(x => x.k, x => x.i);
     // Statik alanlar yazıldıkları sırayla başlatılır: örnek, Packs ve Index'ten SONRA oluşturulmalı.
     public static readonly Loc I = new();
@@ -224,6 +341,17 @@ public sealed class Loc : INotifyPropertyChanged
         {
             int e = Array.IndexOf(ExtraKeys, key);
             if (e >= 0) return Extra[_code][e];
+            if (key == "lbl_power") return PowerLabel[_code];
+            int e7 = Array.IndexOf(Extra7Keys, key);
+            if (e7 >= 0) return Extra7[_code][e7];
+            int e5 = Array.IndexOf(Extra5Keys, key);
+            if (e5 >= 0) return Extra5[_code][e5];
+            int e4 = Array.IndexOf(Extra4Keys, key);
+            if (e4 >= 0) return Extra4[_code][e4];
+            int e3 = Array.IndexOf(Extra3Keys, key);
+            if (e3 >= 0) return Extra3[_code][e3];
+            int e2 = Array.IndexOf(Extra2Keys, key);
+            if (e2 >= 0) return Extra2[_code][e2];
             if (!Index.TryGetValue(key, out var i)) return key;
             return i < _pack.Length && !string.IsNullOrEmpty(_pack[i]) ? _pack[i] : Packs["en"][i];
         }
