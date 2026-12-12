@@ -47,6 +47,7 @@ public sealed class SensorHub : IDisposable
 {
     private readonly Computer _pc;
     private bool _open;
+    private readonly Fallback _fb = new();
     public string Error { get; private set; }
 
     public SensorHub()
@@ -136,7 +137,7 @@ public sealed class SensorHub : IDisposable
     public Snapshot Read()
     {
         var snap = new Snapshot();
-        if (!_open) return snap;
+        if (!_open) { _fb.Fill(snap, false, false, false); return snap; }   // sürücü/yönetici yok: sürücüsüz yedek yolu
 
         var all = new List<IHardware>();
         // Her donanım TEK kez güncellenir (Walk kökü de verir). Art arda iki güncelleme,
@@ -284,6 +285,8 @@ public sealed class SensorHub : IDisposable
                   ?? fans.FirstOrDefault(s => s.Name.Contains("Pump", StringComparison.OrdinalIgnoreCase) && s.Value > 0)
                   ?? fans.FirstOrDefault(s => s.Value > 0);
         snap.FanRpm = I(fan?.Value);
+        // LibreHardwareMonitor'ın bulamadığı alanlar sürücüsüz yedeklerle doldurulur
+        _fb.Fill(snap, cpu != null && snap.CpuLoad > 0 || cpu != null, mem != null && snap.MemLoad > 0, gpu != null && gpu.Sensors.Any(x => x.SensorType == SensorType.Load));
         return snap;
     }
 

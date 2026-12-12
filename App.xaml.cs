@@ -35,6 +35,18 @@ public partial class App : Application
         // Arka plan animasyonları 15 kare/sn ile sınırlı (çok yavaş sürüklenen ışıklar için yeterli): GPU/CPU yükünü düşük tutar
         System.Windows.Media.Animation.Timeline.DesiredFrameRateProperty.OverrideMetadata(
             typeof(System.Windows.Media.Animation.Timeline), new FrameworkPropertyMetadata(15));
+        // Beklenmeyen hata programı sessizce düşürmesin: günlüğe yaz, çalışmaya devam et
+        DispatcherUnhandledException += (_, ex) =>
+        {
+            try
+            {
+                var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SevilenMonitor");
+                System.IO.Directory.CreateDirectory(dir);
+                System.IO.File.AppendAllText(System.IO.Path.Combine(dir, "error.log"), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {ex.Exception}\r\n\r\n");
+            }
+            catch { }
+            ex.Handled = true;
+        };
         base.OnStartup(e);
     }
 

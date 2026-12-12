@@ -1,18 +1,37 @@
 ﻿# Sevilen Monitor
 
-ARC Monitor ve CPU COOLER V4.0 yazılımlarının tek bir programda birleştirilmiş hâli (Windows, .NET 8, WPF).
+Bilgisayar kasası ve işlemci soğutucusu ekranlarını tek programdan yöneten, sistem izleme paneli olan Windows uygulaması (.NET 8, WPF). Windows 10 (1809+) ve Windows 11 hedeflenir; Windows 10 henüz gerçek cihazda denenmedi.
 
-- CPU/GPU sıcaklığı ve kullanımı, bellek, fan, CPU gücü, anakart sıcaklığı
-- Tüm diskler ayrı ayrı: marka/model, sıcaklık, doluluk, (varsa) sağlık
-- Kasa ekranı (USB HID 5131:2007) ve soğutucu ekranı (USB HID AA88:8666) tek program üzerinden
-- Windows ile otomatik başlatma (en yüksek ayrıcalıklı zamanlanmış görev, UAC sormaz)
-- 16 dil, bayrak seçici (Türkçe, English, Deutsch, Français, Español, Italiano, Português, Русский, العربية, 日本語, 한국어, 简体中文, 繁體中文, Nederlands, Polski, Čeština)
+## Özellikler
+- **CPU ve GPU kartları:** kullanım, sıcaklık, watt; GPU'da VRAM; her kartın altında en yoğun 3 uygulama (RAM kartında da)
+- **Tahmini toplam tüketim:** CPU + GPU + sabit pay (duvardan gerçek ölçüm değil)
+- **Fanlar ve pompa:** tek kartta; Otomatik / Manuel / Turbo. Fanlar %35 altına inemez, açılışta her zaman Otomatik, CPU 85 °C / GPU 88 °C'de Manuel kendiliğinden Turbo'ya geçer, çıkışta fanlar otomatiğe döner
+- **Diskler:** marka/model, sıcaklık, doluluk, (varsa) sağlık; SMART yalnızca açılışta bir kez okunur
+- **Kasa ekranı** (USB HID 5131:2007) ve **soğutucu ekranı** (USB HID AA88:8666); farklı OEM kimlikleri Hakkında penceresinden girilebilir
+- **Arka plan modu:** Windows girişinde pencere açmadan başlar, çarpıya basınca "arka planda çalışsın mı" diye sorar; pencere gizliyken animasyon ve arayüz işi durur, bellek geri verilir
+- **16 dil**, bayrak seçici (sağdan sola Arapça dahil)
+- Tek kopya çalışır; ikinci açış var olan pencereyi öne getirir
 
-Eski ARC Monitor / CPU COOLER çalışırken bu program ekranlara veri göndermez (çakışmayı önlemek için).
+## Sensör katmanları (evrensel çalışma)
+| Katman | Sürücü | Ne okur |
+|---|---|---|
+| Windows sayaçları / API | Yok | CPU/RAM kullanımı, GPU kullanımı, VRAM, süreç bazlı kullanım |
+| NVIDIA NVML (nvml.dll) | Yok | GPU sıcaklık, watt, kullanım, VRAM (NVIDIA makinede denenmedi) |
+| LibreHardwareMonitor | Var (yönetici) | CPU sıcaklık/watt, anakart, fan ve kontrol, disk SMART, AMD/Intel GPU |
+
+LibreHardwareMonitor açılamazsa (sürücü yok, yönetici yok) program "Sınırlı mod" ile çalışmaya devam eder; okunamayan değerler "–" gösterilir. Test için `--nodriver`.
+
+## Komut satırı
+`--tray` pencere açmadan başla · `--multi` tek kopya denetimini atla · `--about` · `--closedialog` · `--nodriver` · `--autoquit=N` (N sn sonra kapan) · `--dump=<dosya>` (fan/kontrol/VRAM sensör dökümü)
 
 ## Derleme
 ```
 dotnet build -c Release
 powershell -File installer\build-installer.ps1   # dist\SevilenMonitor-Kurulum-<sürüm>.exe
 ```
-Sensörler yönetici hakkı gerektirir (app.manifest). Sensör okuma: LibreHardwareMonitorLib.
+Windows girişinde `SevilenMonitor` görevi (`--tray`), Başlat menüsü için `SevilenMonitorOpen` görevi kurulur; ikisi de en yüksek ayrıcalıkla çalışır, UAC sormaz.
+
+## Bilinen sınırlar
+- Microsoft Store (MSIX) paketi sürücü ve yönetici hakkı kuralları nedeniyle şimdilik uygun değil.
+- AMD ekran kartında sürücüsüz sıcaklık/watt yolu yok (yalnızca LibreHardwareMonitor ile).
+- Sıvı soğutma pompası, anakart fan yuvalarından biri olarak görünür; ad vermek için henüz arayüz yok.

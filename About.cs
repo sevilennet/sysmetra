@@ -90,7 +90,6 @@ public sealed class AboutWindow : Window
             card.Children.Add(_devices);
         }));
 
-        root.Children.Add(Para(L["about_note"], Res("Fog"), 11.5, new Thickness(2, 4, 2, 10)));
 
         var close = new Button { Content = L["close"], Padding = new Thickness(26, 8, 26, 8), HorizontalAlignment = HorizontalAlignment.Right, Cursor = System.Windows.Input.Cursors.Hand };
         close.Click += (_, _) => Close();

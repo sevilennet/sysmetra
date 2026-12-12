@@ -81,6 +81,7 @@ public sealed class FanVm : Observable
     private double _pct = 60;
     private Visibility _sliderVis = Visibility.Collapsed;
     public string Key { get; set; } = "";
+    public string Original { get; set; } = "";
     public bool CanControl { get; set; }
     public double MinPct => SensorHub.MinFanPct;
     public Action<string, double> PctChanged;
@@ -102,6 +103,7 @@ public sealed class Settings
     public int CaseMode { get; set; } = 3;      // 0=sıcaklık, 2=kullanım, 3=otomatik
     public bool Fahrenheit { get; set; }
     public string Language { get; set; }        // null = Windows diline göre
+    public Dictionary<string, string> FanNames { get; set; } = new();   // fan/pompa özel adları (anahtar: donanım+ad)
     public string CloseAction { get; set; }     // null = her seferinde sor, "tray" = arka plana, "exit" = kapat
     public bool StartInTray { get; set; }       // pencere açmadan sistem saati yanında (tepsi) başla
     public string CaseId { get; set; }          // "5131:2007" (varsayılan); farklı OEM kimliği için
@@ -263,7 +265,16 @@ public partial class MainWindow : Window
         };
         ApplyDisplaySettings();
 
-        _sensorsOk = _hub.Open();
+        // Test: "--nodriver" sürücüsüz yedek yolunu zorlar; "--autoquit=N" N saniye sonra kendiliğinden kapanır
+        var argv = Environment.GetCommandLineArgs();
+        _sensorsOk = !argv.Contains("--nodriver") && _hub.Open();
+        var aq = argv.FirstOrDefault(a => a.StartsWith("--autoquit="));
+        if (aq != null && int.TryParse(aq["--autoquit=".Length..], out var secs))
+        {
+            var qt = new DispatcherTimer { Interval = TimeSpan.FromSeconds(secs) };
+            qt.Tick += (_, _) => { _reallyExit = true; Close(); };
+            qt.Start();
+        }
         _sensorError = _hub.Error;
         // Tanı: "--dump=<dosya>" ile fan/kontrol/VRAM sensörlerini dosyaya yazar
         var dumpPath = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--dump="))?["--dump=".Length..];
@@ -299,8 +310,36 @@ public partial class MainWindow : Window
         Closed += (_, _) => Shutdown();
         Application.Current.SessionEnding += (_, _) => _reallyExit = true;   // Windows kapanırken soru sorma
 
+        // Test: "--render=<klasör>" pencereleri ekrana dokunmadan PNG olarak kaydeder ve çıkar
+        var rr = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--render="))?["--render=".Length..];
+        if (rr != null)
+            Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    Directory.CreateDirectory(rr);
+                    void Save(Window w, string name)
+                    {
+                        w.WindowStartupLocation = WindowStartupLocation.Manual; w.Left = -5000; w.Top = 0; w.ShowInTaskbar = false; w.Show();
+                        w.UpdateLayout();
+                        var el = (FrameworkElement)w.Content;
+                        int pw = (int)Math.Max(1, w.ActualWidth), ph = (int)Math.Max(1, w.ActualHeight);
+                        var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(pw, ph, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                        rtb.Render(w);
+                        var enc = new System.Windows.Media.Imaging.PngBitmapEncoder(); enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+                        using var fs = File.Create(Path.Combine(rr, name + ".png")); enc.Save(fs);
+                        w.Close();
+                    }
+                    Save(new AboutWindow(_cfg, _case, _cooler), "about");
+                    Save(new CloseDialog(), "close");
+                    Save(new RenameDialog("", "Fan #5"), "rename");
+                }
+                catch (Exception ex) { File.WriteAllText(Path.Combine(rr, "hata.txt"), ex.ToString()); }
+            }));
+        if (Environment.GetCommandLineArgs().Contains("--closedialog"))   // test: kapatma sorusunu göster
+            Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(() => new CloseDialog { Owner = this }.Show()));
         if (Environment.GetCommandLineArgs().Contains("--about"))   // "Hakkında" penceresi açık başlat (test/kısayol)
-            Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(() => new AboutWindow(_cfg, _case, _cooler) { Owner = this }.ShowDialog()));
+            Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(() => new AboutWindow(_cfg, _case, _cooler) { Owner = this }.Show()));
 
         SetupTray();
         // "--tray": Windows girişinde otomatik başlatma bu parametreyle gelir -> pencere açmadan arka planda başlar
@@ -399,6 +438,18 @@ public partial class MainWindow : Window
         base.OnClosed(e);
     }
 
+    /// <summary>Fan/pompa adına çift tıklayınca özel ad verilir.</summary>
+    private void FanName_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ClickCount < 2 || sender is not FrameworkElement fe || fe.DataContext is not FanVm v || string.IsNullOrEmpty(v.Key)) return;
+        _cfg.FanNames.TryGetValue(v.Key, out var cur);
+        var dlg = new RenameDialog(cur ?? "", v.Original) { Owner = this };
+        if (dlg.ShowDialog() != true) return;
+        if (string.IsNullOrWhiteSpace(dlg.Value)) _cfg.FanNames.Remove(v.Key); else _cfg.FanNames[v.Key] = dlg.Value;
+        _cfg.Save();
+        UpdateFans(_last);
+    }
+
     private void RestoreFromTray()
     {
         ShowInTaskbar = true; Show();
@@ -451,7 +502,7 @@ public partial class MainWindow : Window
         new AboutWindow(_cfg, _case, _cooler) { Owner = this }.ShowDialog();
 
     private void RefreshSensorStatus() =>
-        _vm.SensorStatus = _sensorsOk ? Loc.I["sensors_ok"] : Loc.I.F("sensors_fail", _sensorError ?? "?");
+        _vm.SensorStatus = _sensorsOk ? Loc.I["sensors_ok"] : (Loc.I.Code == "tr" ? "Sınırlı mod · sürücüsüz" : "Limited mode · driver-free");
 
     // ---------- Ekranlar ----------
     private void ApplyDisplaySettings()
@@ -469,7 +520,7 @@ public partial class MainWindow : Window
 
     private void SensorTick()
     {
-        if (!_sensorsOk) return;
+        // Sürücü/yönetici yoksa da çalışır: SensorHub sürücüsüz yedek okuyuculara düşer
         try { _last = _hub.Read(); }
         catch (Exception ex) { _vm.SensorStatus = Loc.I.F("sensor_err", ex.Message); return; }
         var s = _last;
@@ -488,19 +539,19 @@ public partial class MainWindow : Window
         _vm.CpuLoad.Sub = s.CpuClockMHz > 0 ? L.F("avg_clock", $"{s.CpuClockMHz:0}") : "";
         _vm.GpuLoad.Value = s.GpuLoad.ToString(); _vm.GpuLoad.Fraction = s.GpuLoad;
         _vm.Mem.Value = s.MemLoad.ToString(); _vm.Mem.Fraction = s.MemLoad;
-        _vm.Fan.Value = s.FanRpm.ToString(); _vm.Fan.Fraction = Math.Min(100, s.FanRpm / 20.0);
+        _vm.Fan.Value = _sensorsOk ? s.FanRpm.ToString() : "–"; _vm.Fan.Fraction = Math.Min(100, s.FanRpm / 20.0);
         _vm.Fan.Sub = s.FanNames.Count > 0 ? string.Join(", ", s.FanNames.Take(3)) : L["no_fan"];
-        _vm.Power.Value = s.CpuPowerW.ToString(); _vm.Power.Fraction = Math.Min(100, s.CpuPowerW / 1.8);
+        _vm.Power.Value = _sensorsOk ? s.CpuPowerW.ToString() : "–"; _vm.Power.Fraction = Math.Min(100, s.CpuPowerW / 1.8);
         _vm.GpuPower.Value = s.GpuPowerOk ? s.GpuPowerW.ToString() : "–"; _vm.GpuPower.Fraction = Math.Min(100, s.GpuPowerW / 3.0);
         _vm.GpuPower.Sub = s.GpuPowerOk ? "" : L["no_sensor"];
         const int OtherWatts = 45;   // RAM, anakart, 3 disk, fanlar, USB: ölçülemeyen kısım için kaba pay
         int total = s.CpuPowerW + (s.GpuPowerOk ? s.GpuPowerW : 0) + OtherWatts;
-        _vm.TotalPower.Value = total.ToString(); _vm.TotalPower.Fraction = Math.Min(100, total / 6.0);
+        _vm.TotalPower.Value = _sensorsOk ? total.ToString() : "–"; _vm.TotalPower.Fraction = Math.Min(100, total / 6.0);
         _vm.TotalPower.Sub = L.F("power_est", OtherWatts);
         _vm.Board.Value = s.BoardTemp > 0 ? s.BoardTemp.ToString() : "–"; _vm.Board.Fraction = Math.Min(100, s.BoardTemp);
         var cg = _vm.CpuGroup; cg.Name = s.CpuName;
         cg.Usage = s.CpuLoad.ToString(); cg.Fraction = s.CpuLoad;
-        cg.Temp = s.CpuTempOk ? s.CpuTemp.ToString() : "–"; cg.Power = s.CpuPowerW.ToString();
+        cg.Temp = s.CpuTempOk ? s.CpuTemp.ToString() : "–"; cg.Power = _sensorsOk ? s.CpuPowerW.ToString() : "–";
         cg.Sub = s.CpuClockMHz > 0 ? L.F("avg_clock", $"{s.CpuClockMHz:0}") : "";
         var gg = _vm.GpuGroup; gg.Name = s.GpuName;
         gg.Usage = s.GpuLoad.ToString(); gg.Fraction = s.GpuLoad;
@@ -547,11 +598,14 @@ public partial class MainWindow : Window
             v.SliderVisibility = f.CanControl && _vm.FanMode == 1 ? Visibility.Visible : Visibility.Collapsed;
             if (f.CanControl && _manualPct.TryGetValue(f.Key, out var saved)) { if (Math.Abs(v.Pct - saved) > 0.5) v.PctChanged = null; v.Pct = saved; v.PctChanged = (k, p) => { _manualPct[k] = p; ApplyFans(); }; }
             else if (f.CanControl && f.ControlPct >= SensorHub.MinFanPct && !_manualPct.ContainsKey(f.Key)) { v.PctChanged = null; v.Pct = f.ControlPct; v.PctChanged = (k, p) => { _manualPct[k] = p; ApplyFans(); }; }
-            v.Name = (f.IsPump ? "💧 " : "") + (f.Source.Length > 0 ? $"{f.Name} · {f.Source}" : f.Name);
+            string orig = f.Source.Length > 0 ? $"{f.Name} · {f.Source}" : f.Name;
+            bool custom = _cfg.FanNames.TryGetValue(f.Key, out var cn) && !string.IsNullOrWhiteSpace(cn);
+            v.Name = (f.IsPump || (custom && cn.Contains("pomp", StringComparison.OrdinalIgnoreCase)) || (custom && cn.Contains("pump", StringComparison.OrdinalIgnoreCase)) ? "💧 " : "") + (custom ? cn : orig);
+            v.Original = orig;
             v.Value = f.IsTemp ? $"{f.Value} °C" : $"{f.Value} rpm";
             v.ValueBrush = f.IsTemp ? Col("Sky") : f.IsPump ? Col("Teal") : Brushes.White;
         }
-        _vm.FansNote = idle > 0 ? Loc.I.F("fans_idle", idle) : "";
+        _vm.FansNote = !_sensorsOk ? (Loc.I.Code == "tr" ? "Fan ve pompa için sürücülü (tam) sürüm gerekir" : "Fans and pump need the full (driver) edition") : idle > 0 ? Loc.I.F("fans_idle", idle) : "";
     }
 
     private void UpdateDisks(Snapshot s)
@@ -583,7 +637,11 @@ public partial class MainWindow : Window
 
     private void CaseTick()
     {
-        if (CanSend(out _)) _case.Send(_last);
+        if (!CanSend(out _)) return;
+        // Sıcaklık okunamıyorsa (sürücüsüz mod) ekranda 0°C yerine kullanım yüzdesi gösterilir
+        bool noTemps = !_last.CpuTempOk && !_last.GpuTempOk;
+        _case.Mode = noTemps ? 2 : _vm.Mode;
+        _case.Send(_last);
     }
 
     private void ProbeTick()

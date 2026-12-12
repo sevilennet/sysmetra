@@ -225,7 +225,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{StaticResource Mist}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{StaticResource Mist}" TextTrimming="CharacterEllipsis" Cursor="Hand" MouseLeftButtonDown="FanName_Click" ToolTip="Çift tıkla: ad ver / Double-click: rename"/>
                                     <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="13" FontWeight="SemiBold" Margin="10,0,0,0"
                                                Foreground="{Binding ValueBrush}" FlowDirection="LeftToRight"/>
                                     <!-- Manuel hız: alt sınır %35 (fan asla kapanmaz), üst sınır %100 (tam gaz) -->
