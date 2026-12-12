@@ -1,0 +1,125 @@
+<Application x:Class="SevilenMonitor.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+
+        <!-- Sevilen Media "cam" paleti -->
+        <Color x:Key="Abyss">#FF05070F</Color>
+        <Color x:Key="Midnight">#FF0A0F24</Color>
+        <Color x:Key="DeepIndigo">#FF131A3D</Color>
+        <Color x:Key="Violet">#FF8B5CFF</Color>
+        <Color x:Key="Azure">#FF2F7BFF</Color>
+        <Color x:Key="Teal">#FF19C9B6</Color>
+        <Color x:Key="Rose">#FFFF5C9A</Color>
+        <Color x:Key="Amber">#FFFFB347</Color>
+        <Color x:Key="Coral">#FFFF7A59</Color>
+        <Color x:Key="Lime">#FF7BD85C</Color>
+        <Color x:Key="Sky">#FF4FC3FF</Color>
+
+        <SolidColorBrush x:Key="VioletBrush" Color="#FF8B5CFF"/>
+        <SolidColorBrush x:Key="AzureBrush" Color="#FF2F7BFF"/>
+        <SolidColorBrush x:Key="TealBrush" Color="#FF19C9B6"/>
+        <SolidColorBrush x:Key="RoseBrush" Color="#FFFF5C9A"/>
+        <SolidColorBrush x:Key="Snow" Color="#FFFFFFFF"/>
+        <SolidColorBrush x:Key="Mist" Color="#B3EBEEF7"/>
+        <SolidColorBrush x:Key="Fog" Color="#80EBEEF7"/>
+        <SolidColorBrush x:Key="RedBrush" Color="#FFFF6B6B"/>
+        <SolidColorBrush x:Key="GreenBrush" Color="#FF7BD85C"/>
+
+        <!-- Cam yüzey: üstte daha parlak yarı saydam beyaz, köşegen kenar ışığı -->
+        <LinearGradientBrush x:Key="GlassFill" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#2CFFFFFF" Offset="0"/>
+            <GradientStop Color="#0DFFFFFF" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="GlassEdge" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#70FFFFFF" Offset="0"/>
+            <GradientStop Color="#10FFFFFF" Offset="0.5"/>
+            <GradientStop Color="#33FFFFFF" Offset="1"/>
+        </LinearGradientBrush>
+
+        <Style x:Key="GlassCard" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource GlassFill}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GlassEdge}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="22"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.35" Color="#FF000000"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- İnce ilerleme çubuğu -->
+        <Style x:Key="GlassBar" TargetType="ProgressBar">
+            <Setter Property="Height" Value="6"/>
+            <Setter Property="Minimum" Value="0"/>
+            <Setter Property="Maximum" Value="100"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" CornerRadius="3" Background="#22FFFFFF"/>
+                            <Border x:Name="PART_Indicator" CornerRadius="3" HorizontalAlignment="Left"
+                                    Background="{TemplateBinding Foreground}"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Seçenek çipi (RadioButton) -->
+        <Style x:Key="Chip" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource Mist}"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="B" CornerRadius="14" Padding="14,7" Background="#14FFFFFF"
+                                BorderBrush="#26FFFFFF" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#552F7BFF"/>
+                                <Setter TargetName="B" Property="BorderBrush" Value="#AA4FC3FF"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="#26FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Anahtar (CheckBox) -->
+        <Style x:Key="GlassSwitch" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal">
+                            <Border x:Name="Track" Width="46" Height="26" CornerRadius="13" Background="#33FFFFFF"
+                                    BorderBrush="#33FFFFFF" BorderThickness="1">
+                                <Ellipse x:Name="Knob" Width="20" Height="20" Fill="White" HorizontalAlignment="Left" Margin="2,0,0,0"/>
+                            </Border>
+                            <ContentPresenter Margin="12,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="#CC19C9B6"/>
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Knob" Property="Margin" Value="0,0,2,0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Application.Resources>
+</Application>

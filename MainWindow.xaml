@@ -1,0 +1,222 @@
+<Window x:Class="SevilenMonitor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SevilenMonitor"
+        Title="Sevilen Monitor" Width="1280" Height="800" MinWidth="1100" MinHeight="700"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable Display, Segoe UI"
+        Foreground="White">
+
+    <Window.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="{StaticResource Abyss}" Offset="0"/>
+            <GradientStop Color="{StaticResource Midnight}" Offset="0.55"/>
+            <GradientStop Color="{StaticResource DeepIndigo}" Offset="1"/>
+        </LinearGradientBrush>
+    </Window.Background>
+
+    <Grid>
+        <!-- Aurora: yavaşça dolaşan renkli ışık lekeleri -->
+        <Canvas IsHitTestVisible="False" ClipToBounds="True">
+            <Ellipse Width="520" Height="520" Fill="{StaticResource VioletBrush}" Opacity="0.34" Canvas.Left="-120" Canvas.Top="-140">
+                <Ellipse.Effect><BlurEffect Radius="140"/></Ellipse.Effect>
+                <Ellipse.RenderTransform><TranslateTransform x:Name="T1"/></Ellipse.RenderTransform>
+            </Ellipse>
+            <Ellipse Width="460" Height="460" Fill="{StaticResource AzureBrush}" Opacity="0.30" Canvas.Left="760" Canvas.Top="40">
+                <Ellipse.Effect><BlurEffect Radius="140"/></Ellipse.Effect>
+                <Ellipse.RenderTransform><TranslateTransform x:Name="T2"/></Ellipse.RenderTransform>
+            </Ellipse>
+            <Ellipse Width="420" Height="420" Fill="{StaticResource TealBrush}" Opacity="0.24" Canvas.Left="120" Canvas.Top="420">
+                <Ellipse.Effect><BlurEffect Radius="140"/></Ellipse.Effect>
+                <Ellipse.RenderTransform><TranslateTransform x:Name="T3"/></Ellipse.RenderTransform>
+            </Ellipse>
+            <Ellipse Width="380" Height="380" Fill="{StaticResource RoseBrush}" Opacity="0.20" Canvas.Left="900" Canvas.Top="420">
+                <Ellipse.Effect><BlurEffect Radius="140"/></Ellipse.Effect>
+                <Ellipse.RenderTransform><TranslateTransform x:Name="T4"/></Ellipse.RenderTransform>
+            </Ellipse>
+        </Canvas>
+
+        <Grid x:Name="Root" Margin="32,26,32,22">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Üst çubuk -->
+            <Grid Grid.Row="0" Margin="4,0,4,18">
+                <StackPanel HorizontalAlignment="Left">
+                    <TextBlock Text="Sevilen Monitor" FontSize="30" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Subtitle}" FontSize="13" Margin="0,2,0,0" Foreground="{StaticResource Mist}" FlowDirection="LeftToRight"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Border CornerRadius="16" Padding="14,7" Background="#18FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="9" Height="9" Margin="0,0,8,0" VerticalAlignment="Center" Fill="{Binding SensorDot}"/>
+                            <TextBlock Text="{Binding SensorStatus}" FontSize="12.5" Foreground="{StaticResource Mist}"/>
+                        </StackPanel>
+                    </Border>
+                    <!-- Dil seçici -->
+                    <Button x:Name="LangBtn" Margin="10,0,0,0" Cursor="Hand" Click="LangBtn_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="B" CornerRadius="16" Padding="14,7" Background="#18FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Image Source="{Binding Flag, Source={x:Static local:Loc.I}}" Width="26" Height="17" Stretch="UniformToFill"
+                                               ToolTip="{Binding LanguageName, Source={x:Static local:Loc.I}}"/>
+                                        <TextBlock Text="▾" FontSize="11" Margin="7,2,0,0" Foreground="{StaticResource Mist}"/>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#2AFFFFFF"/></Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <Popup x:Name="LangPopup" PlacementTarget="{Binding ElementName=LangBtn}" Placement="Bottom" StaysOpen="False"
+                           AllowsTransparency="True" HorizontalOffset="-345" VerticalOffset="4">
+                        <Border Background="#F20A0F24" BorderBrush="#44FFFFFF" BorderThickness="1" CornerRadius="18" Padding="14" Margin="14">
+                            <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.5"/></Border.Effect>
+                            <WrapPanel x:Name="LangPanel" Width="400"/>
+                        </Border>
+                    </Popup>
+                </StackPanel>
+            </Grid>
+
+            <!-- Sensör kutucukları -->
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding Tiles}" Margin="0,0,350,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="4" Rows="2"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource GlassCard}" Margin="6" Padding="16,16">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="10" Height="10" CornerRadius="5" Background="{Binding Accent}" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding Title}" FontSize="13.5" Foreground="{StaticResource Mist}" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" FlowDirection="LeftToRight">
+                                    <TextBlock Text="{Binding Value}" FontSize="36" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Unit}" FontSize="16" Margin="6,0,0,7" VerticalAlignment="Bottom"
+                                               Foreground="{StaticResource Mist}"/>
+                                </StackPanel>
+                                <ProgressBar Grid.Row="2" Style="{StaticResource GlassBar}" Value="{Binding Fraction}" Foreground="{Binding Accent}"/>
+                                <TextBlock Grid.Row="3" Text="{Binding Sub}" FontSize="11.5" Margin="0,9,0,0"
+                                           Foreground="{StaticResource Fog}" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Diskler: her disk ayrı satır -->
+            <Border Grid.Row="1" Style="{StaticResource GlassCard}" Margin="6" Padding="18,16" Width="338" HorizontalAlignment="Right">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Border Width="10" Height="10" CornerRadius="5" Background="{StaticResource TealBrush}" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding [disks], Source={x:Static local:Loc.I}}" FontSize="15" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Disks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#12FFFFFF" CornerRadius="12" Padding="11,7" Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel FlowDirection="LeftToRight">
+                                                <TextBlock Text="{Binding Brand}" FontSize="11.5" Foreground="{StaticResource Mist}"/>
+                                                <TextBlock Text="{Binding Model}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding Temp}" FontSize="20" FontWeight="SemiBold" Foreground="{Binding TempBrush}"
+                                                       VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                            <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0" Style="{StaticResource GlassBar}"
+                                                         Value="{Binding Used}" Foreground="{StaticResource AzureBrush}"/>
+                                            <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,5,0,0">
+                                                <TextBlock Text="{Binding Usage}" FontSize="11.5" Foreground="{StaticResource Mist}" Margin="0,0,10,0"/>
+                                                <TextBlock Text="{Binding Health}" FontSize="11.5" Foreground="{Binding HealthBrush}" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Ekranlar -->
+            <Grid Grid.Row="2" Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource GlassCard}" Margin="6" Padding="22,18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="10" Height="10" Margin="0,0,9,0" VerticalAlignment="Center" Fill="{Binding CaseDot}"/>
+                            <TextBlock Text="{Binding [case_display], Source={x:Static local:Loc.I}}" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding CaseStatus}" Margin="12,2,0,0" FontSize="12.5" Foreground="{StaticResource Mist}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding [case_desc], Source={x:Static local:Loc.I}}" FontSize="12" Margin="19,3,0,12" Foreground="{StaticResource Fog}"/>
+                        <WrapPanel>
+                            <RadioButton Style="{StaticResource Chip}" Content="{Binding [mode_auto], Source={x:Static local:Loc.I}}" IsChecked="{Binding ModeAuto}" GroupName="m"/>
+                            <RadioButton Style="{StaticResource Chip}" Content="{Binding [mode_temp], Source={x:Static local:Loc.I}}" IsChecked="{Binding ModeTemp}" GroupName="m"/>
+                            <RadioButton Style="{StaticResource Chip}" Content="{Binding [mode_usage], Source={x:Static local:Loc.I}}" IsChecked="{Binding ModeUsage}" GroupName="m"/>
+                            <CheckBox Style="{StaticResource GlassSwitch}" Content="°F" IsChecked="{Binding Fahrenheit}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource GlassCard}" Margin="6" Padding="22,18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="10" Height="10" Margin="0,0,9,0" VerticalAlignment="Center" Fill="{Binding CoolerDot}"/>
+                            <TextBlock Text="{Binding [cooler_display], Source={x:Static local:Loc.I}}" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding CoolerStatus}" Margin="12,2,0,0" FontSize="12.5" Foreground="{StaticResource Mist}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding [cooler_desc], Source={x:Static local:Loc.I}}" FontSize="12" Margin="19,3,0,12" Foreground="{StaticResource Fog}"/>
+                        <TextBlock Text="{Binding CoolerLine}" FontSize="12.5" Foreground="{StaticResource Mist}" FlowDirection="LeftToRight"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Alt şerit: ana anahtarlar + uyarı -->
+            <Border Grid.Row="3" Style="{StaticResource GlassCard}" Margin="6,8,6,0" Padding="22,14" CornerRadius="18">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <CheckBox Grid.Column="0" Style="{StaticResource GlassSwitch}" IsChecked="{Binding SendEnabled}"
+                              Content="{Binding [send_switch], Source={x:Static local:Loc.I}}"/>
+                    <CheckBox Grid.Column="1" Style="{StaticResource GlassSwitch}" IsChecked="{Binding AutoStartEnabled}" Margin="34,0,0,0"
+                              Content="{Binding [autostart_switch], Source={x:Static local:Loc.I}}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Banner}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12.5"
+                               Foreground="{Binding BannerBrush}" TextAlignment="Right" TextWrapping="Wrap" Margin="24,0,0,0"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
