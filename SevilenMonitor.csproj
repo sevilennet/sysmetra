@@ -12,7 +12,7 @@
     <AssemblyName>SevilenMonitor</AssemblyName>
     <RootNamespace>SevilenMonitor</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <TieredPGO>false</TieredPGO>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>

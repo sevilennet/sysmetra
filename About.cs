@@ -49,18 +49,13 @@ public sealed class AboutWindow : Window
         head.Children.Add(ht);
         root.Children.Add(head);
 
-        root.Children.Add(Card(card =>
-        {
-            card.Children.Add(Para(L["about_compat"], Res("Mist")));
-        }, 18));
-
         // Kasa ekranı
         root.Children.Add(Card(card =>
         {
             card.Children.Add(Heading(L["case_display"]));
             card.Children.Add(Para(L["about_case_d"], Res("Mist")));
             _caseId = IdRow(card, _case);
-        }));
+        }, 18));
 
         // Soğutucu ekranı
         root.Children.Add(Card(card =>
