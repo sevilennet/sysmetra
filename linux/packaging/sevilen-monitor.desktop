@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Sevilen Monitor
+GenericName=Hardware Monitor
+GenericName[tr]=Donanım İzleyici
+Comment=Case & cooler display driver, sensors and fan control
+Comment[tr]=Kasa ve soğutucu ekranı, sensörler ve fan kontrolü
+Exec=sevilen-monitor
+Icon=sevilen-monitor
+Terminal=false
+Categories=System;Monitor;Utility;
+Keywords=temperature;fan;cpu;gpu;lcd;sıcaklık;
+StartupWMClass=sevilen-monitor

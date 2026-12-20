@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
 
 namespace SevilenMonitor;
@@ -7,7 +7,7 @@ namespace SevilenMonitor;
 /// Arayüz dilleri. NetSivo uygulamasındaki 16 dilin tamamı: tr, en, de, fr, es, it, pt, ru, ar, ja, ko,
 /// zh-CN, zh-TW, nl, pl, cs. XAML'den  {Binding [anahtar], Source={x:Static local:Loc.I}}  ile bağlanır.
 /// </summary>
-public sealed class Loc : INotifyPropertyChanged
+public sealed partial class Loc : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler PropertyChanged;
 
@@ -322,23 +322,21 @@ public sealed class Loc : INotifyPropertyChanged
     private string[] _pack = Packs["tr"];
     private string _code = "tr";
 
-    public static System.Windows.Media.ImageSource FlagOf(string code)
-    {
-        var bi = new System.Windows.Media.Imaging.BitmapImage(new Uri($"pack://application:,,,/Assets/flags/{code}.png"));
-        bi.Freeze();
-        return bi;
-    }
-    public System.Windows.Media.ImageSource Flag => FlagOf(_code);
 
     public string Code => _code;
     public string LanguageName => Languages.First(l => l.Code == _code).Name;
     public bool IsRtl => _code == "ar";
 
     /// <summary>XAML ve kod için: Loc.I["anahtar"]. Eksik çeviri varsa İngilizceye düşer.</summary>
+    /// <summary>Platforma özgü metinler (ör. Linux sürümü) için kanca: (dil, anahtar) -> metin ya da null.</summary>
+    public static Func<string, string, string> Override;
+
     public string this[string key]
     {
         get
         {
+            var o = Override?.Invoke(_code, key);
+            if (o != null) return o;
             int e = Array.IndexOf(ExtraKeys, key);
             if (e >= 0) return Extra[_code][e];
             if (key == "lbl_power") return PowerLabel[_code];
