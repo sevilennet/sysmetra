@@ -7,10 +7,15 @@ SRC="${2:-$(dirname "$(readlink -f "$0")")}"
 USER_NAME="$(id -nu "${PKEXEC_UID:-${SUDO_UID:-0}}" 2>/dev/null || true)"
 case "$1" in
   install)
-    install -Dm644 "$SRC/70-sevilen-monitor.rules"        /etc/udev/rules.d/70-sevilen-monitor.rules
-    install -Dm644 "$SRC/sevilen-monitor-modules.conf"    /etc/modules-load.d/sevilen-monitor.conf
-    install -Dm644 "$SRC/sevilen-monitor.sysusers"        /etc/sysusers.d/sevilen-monitor.conf
-    systemd-sysusers /etc/sysusers.d/sevilen-monitor.conf
+    if [ -f /usr/lib/udev/rules.d/70-sevilen-monitor.rules ]; then
+      # Dağıtım paketi (AUR vb.) kuralları zaten /usr/lib altına koymuş: yalnızca grubu ve kullanıcıyı ayarla
+      systemd-sysusers
+    else
+      install -Dm644 "$SRC/70-sevilen-monitor.rules"        /etc/udev/rules.d/70-sevilen-monitor.rules
+      install -Dm644 "$SRC/sevilen-monitor-modules.conf"    /etc/modules-load.d/sevilen-monitor.conf
+      install -Dm644 "$SRC/sevilen-monitor.sysusers"        /etc/sysusers.d/sevilen-monitor.conf
+      systemd-sysusers /etc/sysusers.d/sevilen-monitor.conf
+    fi
     [ -n "$USER_NAME" ] && [ "$USER_NAME" != root ] && usermod -aG sevilen-monitor "$USER_NAME"
     modprobe nct6775 2>/dev/null || true
     modprobe drivetemp 2>/dev/null || true

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.sevilennet.SevilenMonitor</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Sevilen Monitor</name>
+  <summary>Drive case and CPU cooler LCD screens, watch sensors and control fans</summary>
+  <summary xml:lang="tr">Kasa ve işlemci soğutucusu ekranlarını sürün, sensörleri izleyin, fanları yönetin</summary>
+  <developer id="io.github.sevilennet">
+    <name>Sevilen Media</name>
+  </developer>
+  <description>
+    <p>
+      Many PC cases and CPU coolers ship with a small USB status screen that only works with a Windows-only vendor tool.
+      Sevilen Monitor drives these screens natively on Linux and adds a clean, glass-style system dashboard.
+    </p>
+    <p>Supported displays:</p>
+    <ul>
+      <li>Case segment display (USB HID 5131:2007, “ARC Monitor” family): CPU/GPU temperature and usage, °C or °F, refreshed 5 times per second</li>
+      <li>CPU cooler display (USB HID AA88:8666, “CPU COOLER V4.0” family): CPU/GPU temperature, CPU/GPU usage, RAM, motherboard temperature and fan speed</li>
+      <li>Other OEM units of the same families can be used by entering their VID:PID in the About window</li>
+    </ul>
+    <p>Dashboard:</p>
+    <ul>
+      <li>CPU and GPU cards with usage, temperature, power and VRAM, plus the busiest applications</li>
+      <li>Memory, fan speed, motherboard temperature and an estimated total power draw</li>
+      <li>Fans and AIO pump with Auto, Manual and Turbo modes; fans never go below 35%, the pump is never touched and the BIOS curve is restored on exit or after a crash</li>
+      <li>Automatic switch to Turbo when the CPU reaches 85 °C or the GPU 88 °C in Manual mode</li>
+      <li>Disks with brand, model, temperature and usage</li>
+      <li>Runs in the system tray, starts at login, single instance, 16 languages including right-to-left Arabic</li>
+    </ul>
+    <p>
+      Sensors are read straight from the Linux kernel (hwmon, amdgpu, k10temp/coretemp, RAPL, drivetemp, DRM fdinfo); NVIDIA cards are read through NVML when the driver is present.
+      No background service and no root process: a one-time udev rule gives the logged-in user access.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.sevilennet.SevilenMonitor.desktop</launchable>
+  <url type="homepage">https://github.com/sevilennet/sevilen-monitor</url>
+  <url type="bugtracker">https://github.com/sevilennet/sevilen-monitor/issues</url>
+  <url type="vcs-browser">https://github.com/sevilennet/sevilen-monitor</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Dashboard with both displays connected</caption>
+      <image>https://raw.githubusercontent.com/sevilennet/sevilen-monitor/main/linux/screenshots/main.png</image>
+    </screenshot>
+  </screenshots>
+  <categories>
+    <category>System</category>
+    <category>Monitor</category>
+    <category>Utility</category>
+  </categories>
+  <keywords>
+    <keyword>temperature</keyword>
+    <keyword>fan</keyword>
+    <keyword>lcd</keyword>
+    <keyword>cooler</keyword>
+    <keyword>sensors</keyword>
+    <keyword>hwmon</keyword>
+  </keywords>
+  <provides>
+    <binary>sevilen-monitor</binary>
+    <modalias>usb:v5131p2007d*</modalias>
+    <modalias>usb:vAA88p8666d*</modalias>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">1024</display_length>
+  </requires>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-20">
+      <description>
+        <p>First Linux release: native drivers for both displays, sensor dashboard, fan control, tray and autostart.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -23,7 +23,7 @@ public static class AutoStart
             Directory.CreateDirectory(Path.GetDirectoryName(File_)!);
             File.WriteAllText(File_,
                 "[Desktop Entry]\nType=Application\nName=Sevilen Monitor\n" +
-                $"Exec={Launcher()} --tray\nIcon=sevilen-monitor\nX-GNOME-Autostart-enabled=true\nX-KDE-autostart-after=panel\nTerminal=false\n");
+                $"Exec={Launcher()} --tray\nIcon=io.github.sevilennet.SevilenMonitor\nX-GNOME-Autostart-enabled=true\nX-KDE-autostart-after=panel\nTerminal=false\n");
             return true;
         }
         catch (Exception ex) { error = ex.Message; return false; }

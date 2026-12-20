@@ -261,7 +261,9 @@ public partial class MainWindow : Window
         _vm.CoolerDot = !k ? Pal.Red : (sending && _cooler.Connected ? Pal.Green : Pal.Fog);
 
         bool denied = (c && _case.PermissionDenied) || (k && _cooler.PermissionDenied);
-        _vm.PermButtonVisible = denied;
+        // İzin düğmesi: ekranlara erişim yoksa ya da fan/CPU gücü izni hiç kurulmamışsa (yeniden giriş bekleyen durum hariç)
+        bool fansNeed = _last.FanList.Any(f => f.NeedsPermission) && !PermissionSetup.NeedsRelogin();
+        _vm.PermButtonVisible = denied || fansNeed;
         if (_autoStartError != null) { _vm.Banner = L.F("autostart_fail", _autoStartError); _vm.BannerBrush = Pal.Red; }
         else if (_permMessage != null) { _vm.Banner = _permMessage; _vm.BannerBrush = Pal.Red; }
         else if (denied) { _vm.Banner = L["perm_needed"]; _vm.BannerBrush = Pal.Amber; }
