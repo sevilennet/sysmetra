@@ -213,6 +213,7 @@ public partial class MainWindow : Window
     private readonly MainVm _vm = new();
     private readonly Settings _cfg = Settings.Load();
     private readonly SensorHub _hub = new();
+    private readonly HeatLog _heat = new();   // sıcaklık/pompa kara kutusu
     private readonly CaseDisplay _case = new();
     private readonly CoolerDisplay _cooler = new();
     private Snapshot _last = new();
@@ -276,6 +277,14 @@ public partial class MainWindow : Window
             qt.Start();
         }
         _sensorError = _hub.Error;
+        _heat.Mark(_sensorsOk ? "acilis" : "acilis (sinirli mod)");
+        // Uyku ve normal Windows kapanışı da işaretlenir ki ani kesilmeyle karışmasın
+        Microsoft.Win32.SystemEvents.SessionEnding += (_, _) => _heat.Mark("windows kapaniyor");
+        Microsoft.Win32.SystemEvents.PowerModeChanged += (_, e) =>
+        {
+            if (e.Mode == Microsoft.Win32.PowerModes.Suspend) _heat.Mark("uyku");
+            else if (e.Mode == Microsoft.Win32.PowerModes.Resume) _heat.Mark("uyanis");
+        };
         // Tanı: "--dump=<dosya>" ile fan/kontrol/VRAM sensörlerini dosyaya yazar
         var dumpPath = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--dump="))?["--dump=".Length..];
         if (_sensorsOk && !string.IsNullOrEmpty(dumpPath)) { _hub.DumpAll(dumpPath); }
@@ -525,6 +534,7 @@ public partial class MainWindow : Window
         catch (Exception ex) { _vm.SensorStatus = Loc.I.F("sensor_err", ex.Message); return; }
         var s = _last;
         var L = Loc.I;
+        _heat.Add(s, f => _cfg.FanNames.TryGetValue(f.Key, out var n) && !string.IsNullOrWhiteSpace(n) ? n : f.Source.Length > 0 ? $"{f.Name} · {f.Source}" : f.Name);
         ApplyFans();
         if (CanSend(out _) && (DateTime.UtcNow - _lastCoolerSend).TotalMilliseconds > 900)
         { _lastCoolerSend = DateTime.UtcNow; _cooler.Send(_last); }
@@ -665,6 +675,7 @@ public partial class MainWindow : Window
 
     private void Shutdown()
     {
+        _heat.Mark("kapanis"); _heat.Dispose();
         try { _hub.ResetFans(); } catch { }   // çıkarken fanları her zaman otomatik düzene geri ver
         try { if (_vm.SendEnabled && !OldSoftwareRunning(out _)) _case.SendShutdownFrame(); } catch { }
         _case.Dispose(); _cooler.Dispose(); _hub.Dispose();

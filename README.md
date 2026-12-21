@@ -9,6 +9,7 @@ Bilgisayar kasası ve işlemci soğutucusu ekranlarını tek programdan yöneten
 - **Diskler:** marka/model, sıcaklık, doluluk, (varsa) sağlık; SMART yalnızca açılışta bir kez okunur
 - **Kasa ekranı** (USB HID 5131:2007) ve **soğutucu ekranı** (USB HID AA88:8666); farklı OEM kimlikleri Hakkında penceresinden girilebilir
 - **Arka plan modu:** Windows girişinde pencere açmadan başlar, çarpıya basınca "arka planda çalışsın mı" diye sorar; pencere gizliyken animasyon ve arayüz işi durur, bellek geri verilir
+- **Sıcaklık kaydı (kara kutu):** CPU/GPU sıcaklık, yük, watt ve tüm fan/pompa devirleri `%APPDATA%\SevilenMonitor\logs\sicaklik-<tarih>.csv` dosyasına yazılır; 5 sn'de bir, CPU 80 °C ve üstündeyken her saniye. Her satır anında diske işlenir, 14 gün saklanır. Dosya `kapanis`, `windows kapaniyor` ya da `uyku` satırı olmadan bitiyorsa bilgisayar aniden kesilmiştir
 - **16 dil**, bayrak seçici (sağdan sola Arapça dahil)
 - Tek kopya çalışır; ikinci açış var olan pencereyi öne getirir
 
