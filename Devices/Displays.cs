@@ -1,6 +1,6 @@
-using SevilenMonitor.Sensors;
+using SysMetra.Sensors;
 
-namespace SevilenMonitor.Devices;
+namespace SysMetra.Devices;
 
 /// <summary>HID cihazına bağlanan ortak taban: bul, aç, rapor yaz, kopunca yeniden dene.</summary>
 public abstract class HidDisplay : IDisposable

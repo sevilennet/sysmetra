@@ -2,7 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-namespace SevilenMonitor.Sensors;
+namespace SysMetra.Sensors;
 
 /// <summary>
 /// Kara kutu: sıcaklık, yük, güç ve tüm fan/pompa devirlerini günlük CSV dosyasına yazar.
@@ -22,7 +22,7 @@ public sealed class HeatLog : IDisposable
     private DateTime _day, _lastWrite = DateTime.MinValue;
 
     public static string DefaultDir => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SevilenMonitor", "logs");
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SysMetra", "logs");
 
     public HeatLog(string dir = null) { _dir = dir ?? DefaultDir; }
 

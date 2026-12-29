@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
-namespace SevilenMonitor.Devices;
+namespace SysMetra.Devices;
 
 /// <summary>
 /// Windows HID API ile (SetupAPI + CreateFile + WriteFile) cihaz bulma ve rapor yazma.

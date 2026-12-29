@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
-namespace SevilenMonitor.Sensors;
+namespace SysMetra.Sensors;
 
 /// <summary>
 /// Sürücü gerektirmeyen yedek okuyucular (Windows 10 ve 11). LibreHardwareMonitor çalışmadığında

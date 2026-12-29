@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace SevilenMonitor;
+namespace SysMetra;
 
 /// <summary>Çarpıya basılınca sorulan küçük pencere: arka planda çalış / tamamen kapat / vazgeç.</summary>
 public sealed class CloseDialog : Window
@@ -21,7 +21,7 @@ public sealed class CloseDialog : Window
 
     public CloseDialog()
     {
-        Title = "Sevilen Monitor";
+        Title = "SysMetra";
         Width = 460; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
         Background = new SolidColorBrush(Color.FromRgb(0x0F, 0x15, 0x30));

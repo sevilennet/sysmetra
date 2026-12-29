@@ -1,4 +1,4 @@
-﻿# Sevilen Monitor
+﻿# SysMetra
 
 Bilgisayar kasası ve işlemci soğutucusu ekranlarını tek programdan yöneten, sistem izleme paneli olan Windows uygulaması (.NET 8, WPF). Windows 10 (1809+) ve Windows 11 hedeflenir; Windows 10 henüz gerçek cihazda denenmedi.
 
@@ -9,7 +9,7 @@ Bilgisayar kasası ve işlemci soğutucusu ekranlarını tek programdan yöneten
 - **Diskler:** marka/model, sıcaklık, doluluk, (varsa) sağlık; SMART yalnızca açılışta bir kez okunur
 - **Kasa ekranı** (USB HID 5131:2007) ve **soğutucu ekranı** (USB HID AA88:8666); farklı OEM kimlikleri Hakkında penceresinden girilebilir
 - **Arka plan modu:** Windows girişinde pencere açmadan başlar, çarpıya basınca "arka planda çalışsın mı" diye sorar; pencere gizliyken animasyon ve arayüz işi durur, bellek geri verilir
-- **Sıcaklık kaydı (kara kutu):** CPU/GPU sıcaklık, yük, watt ve tüm fan/pompa devirleri `%APPDATA%\SevilenMonitor\logs\sicaklik-<tarih>.csv` dosyasına yazılır; 5 sn'de bir, CPU 80 °C ve üstündeyken her saniye. Her satır anında diske işlenir, 14 gün saklanır. Dosya `kapanis`, `windows kapaniyor` ya da `uyku` satırı olmadan bitiyorsa bilgisayar aniden kesilmiştir
+- **Sıcaklık kaydı (kara kutu):** CPU/GPU sıcaklık, yük, watt ve tüm fan/pompa devirleri `%APPDATA%\SysMetra\logs\sicaklik-<tarih>.csv` dosyasına yazılır; 5 sn'de bir, CPU 80 °C ve üstündeyken her saniye. Her satır anında diske işlenir, 14 gün saklanır. Dosya `kapanis`, `windows kapaniyor` ya da `uyku` satırı olmadan bitiyorsa bilgisayar aniden kesilmiştir
 - **16 dil**, bayrak seçici (sağdan sola Arapça dahil)
 - Tek kopya çalışır; ikinci açış var olan pencereyi öne getirir
 
@@ -28,9 +28,9 @@ LibreHardwareMonitor açılamazsa (sürücü yok, yönetici yok) program "Sını
 ## Derleme
 ```
 dotnet build -c Release
-powershell -File installer\build-installer.ps1   # dist\SevilenMonitor-Kurulum-<sürüm>.exe
+powershell -File installer\build-installer.ps1   # dist\SysMetra-Kurulum-<sürüm>.exe
 ```
-Windows girişinde `SevilenMonitor` görevi (`--tray`), Başlat menüsü için `SevilenMonitorOpen` görevi kurulur; ikisi de en yüksek ayrıcalıkla çalışır, UAC sormaz.
+Windows girişinde `SysMetra` görevi (`--tray`), Başlat menüsü için `SysMetraOpen` görevi kurulur; ikisi de en yüksek ayrıcalıkla çalışır, UAC sormaz.
 
 ## Bilinen sınırlar
 - Microsoft Store (MSIX) paketi sürücü ve yönetici hakkı kuralları nedeniyle şimdilik uygun değil.

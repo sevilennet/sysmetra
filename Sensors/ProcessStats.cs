@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace SevilenMonitor.Sensors;
+namespace SysMetra.Sensors;
 
 public sealed record TopApp(string Name, string Value);
 
