@@ -1,4 +1,4 @@
-namespace SevilenMonitor.UI;
+namespace SysMetra.UI;
 
 /// <summary>
 /// Linux sürümüne özgü metinler (16 dil, Loc.Languages sırasıyla:

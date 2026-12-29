@@ -1,4 +1,4 @@
-namespace SevilenMonitor;
+namespace SysMetra;
 
 /// <summary>Windows (WPF) sürümüne özgü: dil bayrağı resmi.</summary>
 public sealed partial class Loc

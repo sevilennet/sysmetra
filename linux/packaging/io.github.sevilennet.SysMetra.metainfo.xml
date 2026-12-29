@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.sevilennet.SevilenMonitor</id>
+  <id>io.github.sevilennet.SysMetra</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
-  <name>Sevilen Monitor</name>
+  <name>SysMetra</name>
   <summary>Drive case and CPU cooler LCD screens, watch sensors and control fans</summary>
   <summary xml:lang="tr">Kasa ve işlemci soğutucusu ekranlarını sürün, sensörleri izleyin, fanları yönetin</summary>
   <developer id="io.github.sevilennet">
@@ -12,7 +12,7 @@
   <description>
     <p>
       Many PC cases and CPU coolers ship with a small USB status screen that only works with a Windows-only vendor tool.
-      Sevilen Monitor drives these screens natively on Linux and adds a clean, glass-style system dashboard.
+      SysMetra drives these screens natively on Linux and adds a clean, glass-style system dashboard.
     </p>
     <p>Supported displays:</p>
     <ul>
@@ -34,14 +34,14 @@
       No background service and no root process: a one-time udev rule gives the logged-in user access.
     </p>
   </description>
-  <launchable type="desktop-id">io.github.sevilennet.SevilenMonitor.desktop</launchable>
-  <url type="homepage">https://github.com/sevilennet/sevilen-monitor</url>
-  <url type="bugtracker">https://github.com/sevilennet/sevilen-monitor/issues</url>
-  <url type="vcs-browser">https://github.com/sevilennet/sevilen-monitor</url>
+  <launchable type="desktop-id">io.github.sevilennet.SysMetra.desktop</launchable>
+  <url type="homepage">https://github.com/sevilennet/sysmetra</url>
+  <url type="bugtracker">https://github.com/sevilennet/sysmetra/issues</url>
+  <url type="vcs-browser">https://github.com/sevilennet/sysmetra</url>
   <screenshots>
     <screenshot type="default">
       <caption>Dashboard with both displays connected</caption>
-      <image>https://raw.githubusercontent.com/sevilennet/sevilen-monitor/main/linux/screenshots/main.png</image>
+      <image>https://raw.githubusercontent.com/sevilennet/sysmetra/main/linux/screenshots/main.png</image>
     </screenshot>
   </screenshots>
   <categories>
@@ -58,7 +58,7 @@
     <keyword>hwmon</keyword>
   </keywords>
   <provides>
-    <binary>sevilen-monitor</binary>
+    <binary>sysmetra</binary>
     <modalias>usb:v5131p2007d*</modalias>
     <modalias>usb:vAA88p8666d*</modalias>
   </provides>

@@ -3,9 +3,9 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Avalonia.Media;
-using SevilenMonitor.Sensors;
+using SysMetra.Sensors;
 
-namespace SevilenMonitor.UI;
+namespace SysMetra.UI;
 
 public class Observable : INotifyPropertyChanged
 {
@@ -115,7 +115,7 @@ public sealed class Settings
     public static string Dir => Path.Combine(
         Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") is { Length: > 0 } x ? x
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config"),
-        "sevilen-monitor");
+        "sysmetra");
     private static string PathFile => Path.Combine(Dir, "settings.json");
 
     public static Settings Load()

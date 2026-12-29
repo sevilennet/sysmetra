@@ -1,4 +1,4 @@
-﻿# Sevilen Monitor
+﻿# SysMetra
 
 Bilgisayar kasası ve işlemci soğutucusu ekranlarını tek programdan yöneten, sistem izleme paneli olan Windows uygulaması (.NET 8, WPF). Windows 10 (1809+) ve Windows 11 hedeflenir; Windows 10 henüz gerçek cihazda denenmedi.
 
@@ -27,9 +27,9 @@ LibreHardwareMonitor açılamazsa (sürücü yok, yönetici yok) program "Sını
 ## Derleme
 ```
 dotnet build -c Release
-powershell -File installer\build-installer.ps1   # dist\SevilenMonitor-Kurulum-<sürüm>.exe
+powershell -File installer\build-installer.ps1   # dist\SysMetra-Kurulum-<sürüm>.exe
 ```
-Windows girişinde `SevilenMonitor` görevi (`--tray`), Başlat menüsü için `SevilenMonitorOpen` görevi kurulur; ikisi de en yüksek ayrıcalıkla çalışır, UAC sormaz.
+Windows girişinde `SysMetra` görevi (`--tray`), Başlat menüsü için `SysMetraOpen` görevi kurulur; ikisi de en yüksek ayrıcalıkla çalışır, UAC sormaz.
 
 ## Bilinen sınırlar
 - Microsoft Store (MSIX) paketi sürücü ve yönetici hakkı kuralları nedeniyle şimdilik uygun değil.

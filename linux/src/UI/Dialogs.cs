@@ -2,16 +2,16 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using SevilenMonitor.Devices;
-using SevilenMonitor.UI;
+using SysMetra.Devices;
+using SysMetra.UI;
 
-namespace SevilenMonitor;
+namespace SysMetra;
 
 internal static class DialogStyle
 {
     public static void Apply(Window w, double width)
     {
-        w.Title = "Sevilen Monitor";
+        w.Title = "SysMetra";
         w.Width = width; w.SizeToContent = SizeToContent.Height; w.CanResize = false; w.ShowInTaskbar = false;
         w.WindowStartupLocation = WindowStartupLocation.CenterOwner;
         w.Background = new SolidColorBrush(Color.FromRgb(0x0F, 0x15, 0x30));
@@ -126,9 +126,9 @@ public sealed class AboutWindow : Window
         var root = new StackPanel { Margin = new Thickness(28, 24, 28, 20), Spacing = 4 };
 
         var head = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14, Margin = new Thickness(0, 0, 0, 12) };
-        try { head.Children.Add(new Image { Source = new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://sevilen-monitor/Assets/icon-256.png"))), Width = 56, Height = 56 }); } catch { }
+        try { head.Children.Add(new Image { Source = new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(new Uri("avares://sysmetra/Assets/icon-256.png"))), Width = 56, Height = 56 }); } catch { }
         var ht = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        ht.Children.Add(new TextBlock { Text = "Sevilen Monitor", FontSize = 26, FontWeight = FontWeight.SemiBold });
+        ht.Children.Add(new TextBlock { Text = "SysMetra", FontSize = 26, FontWeight = FontWeight.SemiBold });
         var ver = typeof(AboutWindow).Assembly.GetName().Version;
         ht.Children.Add(new TextBlock { Text = $"v{ver?.Major}.{ver?.Minor}.{ver?.Build} · Linux", FontSize = 13, Foreground = mist });
         head.Children.Add(ht);

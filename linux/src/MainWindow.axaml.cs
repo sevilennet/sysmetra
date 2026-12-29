@@ -6,12 +6,12 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
-using SevilenMonitor.Devices;
-using SevilenMonitor.Platform;
-using SevilenMonitor.Sensors;
-using SevilenMonitor.UI;
+using SysMetra.Devices;
+using SysMetra.Platform;
+using SysMetra.Sensors;
+using SysMetra.UI;
 
-namespace SevilenMonitor;
+namespace SysMetra;
 
 public partial class MainWindow : Window
 {

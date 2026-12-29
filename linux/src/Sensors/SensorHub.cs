@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
-namespace SevilenMonitor.Sensors;
+namespace SysMetra.Sensors;
 
 /// <summary>
 /// Linux sensör okuyucusu: yalnızca çekirdeğin /sys ve /proc arayüzlerini kullanır, sürücü kurmaz.
@@ -454,7 +454,7 @@ public sealed class SensorHub : IDisposable
     private static string StateFile => Path.Combine(
         Environment.GetEnvironmentVariable("XDG_STATE_HOME") is { Length: > 0 } x ? x
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "state"),
-        "sevilen-monitor", "fan-restore.json");
+        "sysmetra", "fan-restore.json");
 
     private static bool CanWrite(string path)
     {

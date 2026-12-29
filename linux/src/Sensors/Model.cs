@@ -1,4 +1,4 @@
-namespace SevilenMonitor.Sensors;
+namespace SysMetra.Sensors;
 
 public sealed class FanInfo
 {

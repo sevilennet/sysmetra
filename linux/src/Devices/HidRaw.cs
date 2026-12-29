@@ -1,11 +1,11 @@
 using System.Globalization;
 
-namespace SevilenMonitor.Devices;
+namespace SysMetra.Devices;
 
 /// <summary>
 /// Linux hidraw ile cihaz bulma ve rapor yazma. Windows sürümündeki RawHid'in karşılığı:
 /// /sys/class/hidraw altındaki her düğümün HID_ID'sine bakar, /dev/hidrawN'i açar.
-/// Erişim izni udev kuralıyla (70-sevilen-monitor.rules, TAG+="uaccess") verilir.
+/// Erişim izni udev kuralıyla (70-sysmetra.rules, TAG+="uaccess") verilir.
 /// </summary>
 internal static class HidRaw
 {

@@ -2,9 +2,9 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using SevilenMonitor.Devices;
+using SysMetra.Devices;
 
-namespace SevilenMonitor;
+namespace SysMetra;
 
 /// <summary>
 /// "Hakkında": iki ekranın hangi veriyi aldığı, bağlı USB HID cihazları ve cihaz kimliği ayarı.
@@ -24,7 +24,7 @@ public sealed class AboutWindow : Window
     {
         _cfg = cfg; _case = c; _cooler = k;
         var L = Loc.I;
-        Title = $"Sevilen Monitor – {L["about"]}";
+        Title = $"SysMetra – {L["about"]}";
         Width = 760; Height = 760; MinWidth = 640; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Foreground = Brushes.White;
@@ -43,7 +43,7 @@ public sealed class AboutWindow : Window
         var head = new StackPanel { Orientation = Orientation.Horizontal };
         head.Children.Add(new Image { Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Assets/icon-256.png")), Width = 56, Height = 56, Margin = new Thickness(0, 0, 14, 0) });
         var ht = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        ht.Children.Add(new TextBlock { Text = "Sevilen Monitor", FontSize = 26, FontWeight = FontWeights.SemiBold });
+        ht.Children.Add(new TextBlock { Text = "SysMetra", FontSize = 26, FontWeight = FontWeights.SemiBold });
         var ver = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion?.Split('+')[0] ?? "";
         ht.Children.Add(new TextBlock { Text = $"v{ver}", FontSize = 13, Foreground = Res("Mist") });
         head.Children.Add(ht);

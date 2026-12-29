@@ -5,10 +5,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>sevilen-monitor</AssemblyName>
-    <RootNamespace>SevilenMonitor</RootNamespace>
+    <AssemblyName>sysmetra</AssemblyName>
+    <RootNamespace>SysMetra</RootNamespace>
     <Version>1.0.0</Version>
-    <Product>Sevilen Monitor</Product>
+    <Product>SysMetra</Product>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <InvariantGlobalization>false</InvariantGlobalization>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>

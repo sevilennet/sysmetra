@@ -4,10 +4,10 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform;
 using Avalonia.Threading;
-using SevilenMonitor.Platform;
-using SevilenMonitor.UI;
+using SysMetra.Platform;
+using SysMetra.UI;
 
-namespace SevilenMonitor;
+namespace SysMetra;
 
 public partial class App : Application
 {
@@ -49,8 +49,8 @@ public partial class App : Application
         var menu = new NativeMenu(); menu.Items.Add(_openItem); menu.Items.Add(new NativeMenuItemSeparator()); menu.Items.Add(_exitItem);
         _tray = new TrayIcon
         {
-            Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://sevilen-monitor/Assets/icon-256.png"))),
-            ToolTipText = "Sevilen Monitor", Menu = menu, IsVisible = true,
+            Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://sysmetra/Assets/icon-256.png"))),
+            ToolTipText = "SysMetra", Menu = menu, IsVisible = true,
         };
         _tray.Clicked += (_, _) => { if (_main.IsVisible) _main.HideToTray(); else _main.ShowFromOutside(); };
         TrayIcon.SetIcons(this, new TrayIcons { _tray });

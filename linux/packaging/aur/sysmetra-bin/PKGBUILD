@@ -1,0 +1,34 @@
+# Maintainer: sevilennet <sevilennet at users dot noreply dot github dot com>
+pkgname=sysmetra-bin
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Drive USB case and CPU cooler LCD screens (5131:2007, AA88:8666), watch sensors and control fans"
+arch=('x86_64')
+url="https://github.com/sevilennet/sysmetra"
+license=('GPL-3.0-or-later')
+depends=('fontconfig' 'libx11' 'libice' 'libsm' 'icu' 'polkit' 'hicolor-icon-theme')
+optdepends=('nvidia-utils: NVIDIA GPU sensors')
+provides=('sysmetra')
+conflicts=('sysmetra')
+options=('!strip' '!debug')
+install=sysmetra.install
+source=("$url/releases/download/v$pkgver/sysmetra-$pkgver-linux-x64.tar.gz")
+sha256sums=('430346a3402524da1faed98717460e2069d5fd4caf3fd9ce66598d0228a0a5af')
+
+package() {
+  cd "sysmetra-$pkgver"
+  ICON=icon.png
+  install -Dm755 sysmetra "$pkgdir/usr/lib/sysmetra/sysmetra"
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/lib/sysmetra/sysmetra "$pkgdir/usr/bin/sysmetra"
+  install -Dm644 packaging/70-sysmetra.rules "$pkgdir/usr/lib/udev/rules.d/70-sysmetra.rules"
+  install -Dm644 packaging/sysmetra-modules.conf "$pkgdir/usr/lib/modules-load.d/sysmetra.conf"
+  install -Dm644 packaging/sysmetra.sysusers "$pkgdir/usr/lib/sysusers.d/sysmetra.conf"
+  # Programdaki "İzinleri kur" düğmesi bu betiği pkexec ile çalıştırır (kullanıcıyı gruba ekler)
+  install -Dm755 packaging/sysmetra-setup "$pkgdir/usr/lib/sysmetra/sysmetra-setup"
+  install -Dm644 -t "$pkgdir/usr/lib/sysmetra" packaging/70-sysmetra.rules packaging/sysmetra-modules.conf packaging/sysmetra.sysusers
+  install -Dm644 packaging/io.github.sevilennet.SysMetra.desktop "$pkgdir/usr/share/applications/io.github.sevilennet.SysMetra.desktop"
+  install -Dm644 packaging/io.github.sevilennet.SysMetra.metainfo.xml "$pkgdir/usr/share/metainfo/io.github.sevilennet.SysMetra.metainfo.xml"
+  install -Dm644 "$ICON" "$pkgdir/usr/share/icons/hicolor/256x256/apps/io.github.sevilennet.SysMetra.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

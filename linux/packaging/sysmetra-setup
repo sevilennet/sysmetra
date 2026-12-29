@@ -1,0 +1,36 @@
+#!/bin/sh
+# SysMetra sistem kurulumu (pkexec ile çalışır).
+#   sysmetra-setup install [kaynak_klasör]   kuralları kurar, oturumdaki kullanıcıyı gruba ekler
+#   sysmetra-setup remove                    kuralları kaldırır
+set -e
+SRC="${2:-$(dirname "$(readlink -f "$0")")}"
+USER_NAME="$(id -nu "${PKEXEC_UID:-${SUDO_UID:-0}}" 2>/dev/null || true)"
+case "$1" in
+  install)
+    # Eski adla (Sevilen Monitor) kurulmuş kurallar
+    rm -f /etc/udev/rules.d/70-sevilen-monitor.rules /etc/modules-load.d/sevilen-monitor.conf /etc/sysusers.d/sevilen-monitor.conf
+    if [ -f /usr/lib/udev/rules.d/70-sysmetra.rules ]; then
+      # Dağıtım paketi (AUR vb.) kuralları zaten /usr/lib altına koymuş: yalnızca grubu ve kullanıcıyı ayarla
+      systemd-sysusers
+    else
+      install -Dm644 "$SRC/70-sysmetra.rules"        /etc/udev/rules.d/70-sysmetra.rules
+      install -Dm644 "$SRC/sysmetra-modules.conf"    /etc/modules-load.d/sysmetra.conf
+      install -Dm644 "$SRC/sysmetra.sysusers"        /etc/sysusers.d/sysmetra.conf
+      systemd-sysusers /etc/sysusers.d/sysmetra.conf
+    fi
+    [ -n "$USER_NAME" ] && [ "$USER_NAME" != root ] && usermod -aG sysmetra "$USER_NAME"
+    modprobe nct6775 2>/dev/null || true
+    modprobe drivetemp 2>/dev/null || true
+    udevadm control --reload
+    udevadm trigger --subsystem-match=hidraw --action=change
+    udevadm trigger --subsystem-match=hwmon --action=add
+    udevadm trigger --subsystem-match=powercap --action=add
+    echo "OK $USER_NAME"
+    ;;
+  remove)
+    rm -f /etc/udev/rules.d/70-sysmetra.rules /etc/modules-load.d/sysmetra.conf /etc/sysusers.d/sysmetra.conf
+    udevadm control --reload
+    echo "OK"
+    ;;
+  *) echo "kullanım: $0 install|remove"; exit 2 ;;
+esac

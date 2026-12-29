@@ -1,12 +1,12 @@
-# Sevilen Monitor for Linux
+# SysMetra for Linux
 
 **Türkçe** · [English](#english)
 
-![Sevilen Monitor](screenshots/main.png)
+![SysMetra](screenshots/main.png)
 
 Birçok bilgisayar kasası ve sıvı soğutucu, üzerinde küçük bir USB durum ekranıyla gelir. Bu ekranları süren üretici yazılımları ("ARC Monitor", "CPU COOLER V4.0" vb.) yalnızca Windows'ta çalışır. Linux'ta bu ekranlar kararır ya da donup kalır.
 
-**Sevilen Monitor** bu ekranları Linux'ta doğrudan sürer. Hiçbir Windows aracı, Wine ya da arka plan servisi gerekmez. Yanında cam görünümlü bir sistem izleme paneli ve güvenli bir fan kontrolü de sunar.
+**SysMetra** bu ekranları Linux'ta doğrudan sürer. Hiçbir Windows aracı, Wine ya da arka plan servisi gerekmez. Yanında cam görünümlü bir sistem izleme paneli ve güvenli bir fan kontrolü de sunar.
 
 ## Neler yapar?
 
@@ -45,7 +45,7 @@ Birçok bilgisayar kasası ve sıvı soğutucu, üzerinde küçük bir USB durum
 - **Pompaya asla dokunulmaz.** Pompa her zaman BIOS ayarında kalır.
 - Manuel moddayken CPU **85 °C** ya da GPU **88 °C** olursa program kendiliğinden **Turbo**'ya geçer.
 - Program kapanırken fanlar BIOS kontrolüne geri verilir.
-- Program çökerse ya da elektrik kesilirse, fanların eski durumu `~/.local/state/sevilen-monitor/fan-restore.json` dosyasında saklıdır. Program bir sonraki açılışta bu durumu geri yükler.
+- Program çökerse ya da elektrik kesilirse, fanların eski durumu `~/.local/state/sysmetra/fan-restore.json` dosyasında saklıdır. Program bir sonraki açılışta bu durumu geri yükler.
 
 ### Masaüstü
 - Sistem saatinin yanında küçük simgeyle çalışabilir.
@@ -75,22 +75,22 @@ Hiçbir kapalı sürücü kullanılmaz. Değerler doğrudan Linux çekirdeğinde
 ### Arch Linux, CachyOS, Manjaro, EndeavourOS (AUR)
 
 ```sh
-yay -S sevilen-monitor-bin      # hazır derlenmiş sürüm
+yay -S sysmetra-bin      # hazır derlenmiş sürüm
 # ya da
-yay -S sevilen-monitor          # kaynaktan derler (.NET 10 SDK gerekir)
+yay -S sysmetra          # kaynaktan derler (.NET 10 SDK gerekir)
 ```
 
 ### Tüm dağıtımlar (hazır paket)
 
 ```sh
-tar xf sevilen-monitor-1.0.0-linux-x64.tar.gz
-cd sevilen-monitor-1.0.0
+tar xf sysmetra-1.0.0-linux-x64.tar.gz
+cd sysmetra-1.0.0
 sh packaging/install-user.sh          # ~/.local altına kurar, yönetici gerekmez
 ```
 
 İlk açılışta altta **"İzinleri kur"** düğmesi çıkarsa ona bir kez basın. Açılan pencerede yönetici şifrenizi girin. Bu adım:
 - Ekranlar için bir udev kuralı kurar. Kural, oturumu açık kullanıcıya erişim verir (`uaccess`).
-- `sevilen-monitor` grubunu oluşturur ve sizi bu gruba ekler. Fan PWM yazma ve RAPL okuma izni bu gruba verilir.
+- `sysmetra` grubunu oluşturur ve sizi bu gruba ekler. Fan PWM yazma ve RAPL okuma izni bu gruba verilir.
 - Açılışta `nct6775` ve `drivetemp` modüllerini yükler.
 
 Fan kontrolü ve CPU gücü için bir kez **oturumu kapatıp yeniden açın**. Grup üyeliği ancak yeni oturumda geçerli olur. Ekranlar bunu beklemeden hemen çalışır.
@@ -98,17 +98,17 @@ Fan kontrolü ve CPU gücü için bir kez **oturumu kapatıp yeniden açın**. G
 Kaldırmak için:
 
 ```sh
-pkexec ~/.local/share/sevilen-monitor/packaging/sevilen-monitor-setup remove
-rm -r ~/.local/share/sevilen-monitor ~/.local/bin/sevilen-monitor \
-      ~/.local/share/applications/io.github.sevilennet.SevilenMonitor.desktop \
-      ~/.config/sevilen-monitor ~/.config/autostart/sevilen-monitor.desktop
+pkexec ~/.local/share/sysmetra/packaging/sysmetra-setup remove
+rm -r ~/.local/share/sysmetra ~/.local/bin/sysmetra \
+      ~/.local/share/applications/io.github.sevilennet.SysMetra.desktop \
+      ~/.config/sysmetra ~/.config/autostart/sysmetra.desktop
 ```
 
 ## Güvenlik ve gizlilik
 - Program **root olarak çalışmaz** ve arka planda bir servis bırakmaz.
 - Yönetici şifresi yalnızca "İzinleri kur" adımında sorulur. Şifreyi sistemin kendi penceresi (polkit/pkexec) sorar; program şifreyi hiç görmez.
 - İnternete hiçbir veri göndermez. Telemetri yoktur.
-- Ayarlar `~/.config/sevilen-monitor/settings.json` dosyasında tutulur.
+- Ayarlar `~/.config/sysmetra/settings.json` dosyasında tutulur.
 
 ## Komut satırı
 
@@ -121,10 +121,10 @@ rm -r ~/.local/share/sevilen-monitor ~/.local/bin/sevilen-monitor \
 ## Kaynaktan derleme
 
 ```sh
-git clone https://github.com/sevilennet/sevilen-monitor
-cd sevilen-monitor/linux/src
+git clone https://github.com/sevilennet/sysmetra
+cd sysmetra/linux/src
 dotnet publish -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -o out
-./out/sevilen-monitor
+./out/sysmetra
 ```
 
 Gereken araçlar: .NET 10 SDK. Arayüz Avalonia 12 ile yazılmıştır ve hem Wayland hem X11'de çalışır.
@@ -136,7 +136,7 @@ Gereken araçlar: .NET 10 SDK. Arayüz Avalonia 12 ile yazılmıştır ve hem Wa
 - Flatpak/Flathub paketi henüz yok. Sandbox içinden fan yazmak (`/sys`) mümkün olmadığı için Flatpak sürümü yalnızca ekranları ve sensörleri destekleyebilir.
 
 ## Katkı
-Hata bildirimleri, yeni ekran modelleri ve çeviriler memnuniyetle karşılanır. Elinizde farklı bir kasa ya da soğutucu ekranı varsa `sevilen-monitor --dump` çıktısını ve cihazın Windows yazılımının adını bir *issue* olarak gönderin.
+Hata bildirimleri, yeni ekran modelleri ve çeviriler memnuniyetle karşılanır. Elinizde farklı bir kasa ya da soğutucu ekranı varsa `sysmetra --dump` çıktısını ve cihazın Windows yazılımının adını bir *issue* olarak gönderin.
 
 ## Lisans
 [GPL-3.0-or-later](../LICENSE) · © 2026 Sevilen Media
@@ -148,7 +148,7 @@ Hata bildirimleri, yeni ekran modelleri ve çeviriler memnuniyetle karşılanır
 
 Many PC cases and AIO coolers ship with a small USB status screen. The vendor tools that drive them ("ARC Monitor", "CPU COOLER V4.0"…) are Windows-only, so on Linux these screens stay dark or frozen.
 
-**Sevilen Monitor** drives these screens natively on Linux, with no Wine, no vendor tool and no background daemon. It also adds a glass-style system dashboard and safe fan control.
+**SysMetra** drives these screens natively on Linux, with no Wine, no vendor tool and no background daemon. It also adds a glass-style system dashboard and safe fan control.
 
 ## Features
 - **Case segment display**, `5131:2007`:
@@ -175,14 +175,14 @@ Many PC cases and AIO coolers ship with a small USB status screen. The vendor to
 - **No root process and no telemetry.** All sensors come from the kernel: `k10temp`/`coretemp`, RAPL, `amdgpu`, NVML, `hwmon` (`nct6775`, `it87`…), `drivetemp`, DRM `fdinfo`.
 
 ## Install
-- **Arch-based (AUR):** `yay -S sevilen-monitor-bin`, or `sevilen-monitor` to build from source.
+- **Arch-based (AUR):** `yay -S sysmetra-bin`, or `sysmetra` to build from source.
 - **Any distro:**
   1. Extract the release tarball.
   2. Run `sh packaging/install-user.sh`.
 
 On first start, click **"Set up permissions"** once if the button appears, and enter your admin password in the system (polkit) dialog. This step:
 - Installs a udev rule (`uaccess` for the displays).
-- Creates the `sevilen-monitor` group, which gets fan PWM write and RAPL read access.
+- Creates the `sysmetra` group, which gets fan PWM write and RAPL read access.
 - Loads `nct6775` and `drivetemp` at boot.
 
 Log out and back in once to enable fan control and CPU power.

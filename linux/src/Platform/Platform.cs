@@ -2,15 +2,15 @@ using System.Diagnostics;
 using System.Net.Sockets;
 using System.Text;
 
-namespace SevilenMonitor.Platform;
+namespace SysMetra.Platform;
 
-/// <summary>Oturum açılınca başlatma: ~/.config/autostart/sevilen-monitor.desktop (XDG, KDE/GNOME ortak).</summary>
+/// <summary>Oturum açılınca başlatma: ~/.config/autostart/sysmetra.desktop (XDG, KDE/GNOME ortak).</summary>
 public static class AutoStart
 {
     private static string File_ => Path.Combine(
         Environment.GetEnvironmentVariable("XDG_CONFIG_HOME") is { Length: > 0 } x ? x
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config"),
-        "autostart", "sevilen-monitor.desktop");
+        "autostart", "sysmetra.desktop");
 
     public static bool IsEnabled() => File.Exists(File_);
 
@@ -22,8 +22,8 @@ public static class AutoStart
             if (!on) { if (File.Exists(File_)) File.Delete(File_); return true; }
             Directory.CreateDirectory(Path.GetDirectoryName(File_)!);
             File.WriteAllText(File_,
-                "[Desktop Entry]\nType=Application\nName=Sevilen Monitor\n" +
-                $"Exec={Launcher()} --tray\nIcon=io.github.sevilennet.SevilenMonitor\nX-GNOME-Autostart-enabled=true\nX-KDE-autostart-after=panel\nTerminal=false\n");
+                "[Desktop Entry]\nType=Application\nName=SysMetra\n" +
+                $"Exec={Launcher()} --tray\nIcon=io.github.sevilennet.SysMetra\nX-GNOME-Autostart-enabled=true\nX-KDE-autostart-after=panel\nTerminal=false\n");
             return true;
         }
         catch (Exception ex) { error = ex.Message; return false; }
@@ -32,14 +32,14 @@ public static class AutoStart
     /// <summary>Kurulu başlatıcı varsa onu, yoksa çalışan programın kendisini kullanır.</summary>
     public static string Launcher()
     {
-        foreach (var p in new[] { "/usr/bin/sevilen-monitor", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin", "sevilen-monitor") })
+        foreach (var p in new[] { "/usr/bin/sysmetra", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin", "sysmetra") })
             if (File.Exists(p)) return p;
-        return Environment.ProcessPath ?? "sevilen-monitor";
+        return Environment.ProcessPath ?? "sysmetra";
     }
 }
 
 /// <summary>
-/// Tek kopya: $XDG_RUNTIME_DIR/sevilen-monitor.sock. İkinci açılış çalışan kopyaya "show" gönderir ve çıkar.
+/// Tek kopya: $XDG_RUNTIME_DIR/sysmetra.sock. İkinci açılış çalışan kopyaya "show" gönderir ve çıkar.
 /// </summary>
 public sealed class SingleInstance : IDisposable
 {
@@ -51,7 +51,7 @@ public sealed class SingleInstance : IDisposable
     {
         var dir = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR");
         if (string.IsNullOrEmpty(dir)) dir = Path.GetTempPath();
-        _path = Path.Combine(dir, "sevilen-monitor.sock");
+        _path = Path.Combine(dir, "sysmetra.sock");
     }
 
     /// <summary>Başka kopya çalışıyorsa ona haber verir ve true döner.</summary>
@@ -104,15 +104,15 @@ public sealed class SingleInstance : IDisposable
 /// <summary>İzin kurulumu: udev kuralı, modüller ve grup (pkexec ile tek seferlik yönetici onayı).</summary>
 public static class PermissionSetup
 {
-    public static bool RulesInstalled => File.Exists("/etc/udev/rules.d/70-sevilen-monitor.rules")
-                                      || File.Exists("/usr/lib/udev/rules.d/70-sevilen-monitor.rules");
+    public static bool RulesInstalled => File.Exists("/etc/udev/rules.d/70-sysmetra.rules")
+                                      || File.Exists("/usr/lib/udev/rules.d/70-sysmetra.rules");
 
-    /// <summary>Kullanıcı "sevilen-monitor" grubunda ama bu oturumda henüz etkin değil mi?</summary>
+    /// <summary>Kullanıcı "sysmetra" grubunda ama bu oturumda henüz etkin değil mi?</summary>
     public static bool NeedsRelogin()
     {
         try
         {
-            var line = File.ReadLines("/etc/group").FirstOrDefault(l => l.StartsWith("sevilen-monitor:"));
+            var line = File.ReadLines("/etc/group").FirstOrDefault(l => l.StartsWith("sysmetra:"));
             if (line == null) return false;
             var gid = line.Split(':')[2];
             string user = Environment.UserName;
@@ -129,9 +129,9 @@ public static class PermissionSetup
         var baseDir = AppContext.BaseDirectory;
         foreach (var p in new[]
         {
-            "/usr/lib/sevilen-monitor/sevilen-monitor-setup",
-            Path.Combine(baseDir, "packaging", "sevilen-monitor-setup"),
-            Path.Combine(baseDir, "..", "..", "..", "..", "packaging", "sevilen-monitor-setup"),
+            "/usr/lib/sysmetra/sysmetra-setup",
+            Path.Combine(baseDir, "packaging", "sysmetra-setup"),
+            Path.Combine(baseDir, "..", "..", "..", "..", "packaging", "sysmetra-setup"),
         })
             if (File.Exists(p)) return Path.GetFullPath(p);
         return null;
@@ -140,7 +140,7 @@ public static class PermissionSetup
     public static async Task<(bool ok, string message)> RunAsync()
     {
         var script = FindSetupScript();
-        if (script == null) return (false, "sevilen-monitor-setup bulunamadı");
+        if (script == null) return (false, "sysmetra-setup bulunamadı");
         try
         {
             var psi = new ProcessStartInfo("pkexec", new[] { script, "install", Path.GetDirectoryName(script)! })

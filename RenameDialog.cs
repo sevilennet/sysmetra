@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace SevilenMonitor;
+namespace SysMetra;
 
 /// <summary>Fan/pompa yuvasına ad vermek için küçük giriş penceresi (çift tıklayınca açılır).</summary>
 public sealed class RenameDialog : Window
@@ -13,7 +13,7 @@ public sealed class RenameDialog : Window
     public RenameDialog(string current, string original)
     {
         bool tr = Loc.I.Code == "tr";
-        Title = "Sevilen Monitor";
+        Title = "SysMetra";
         Width = 380; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Background = new SolidColorBrush(Color.FromRgb(0x0F, 0x15, 0x30)); Foreground = Brushes.White;

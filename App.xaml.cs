@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Windows;
 
-namespace SevilenMonitor;
+namespace SysMetra;
 
 public partial class App : Application
 {
@@ -17,14 +17,14 @@ public partial class App : Application
         bool multi = e.Args.Contains("--multi");
         if (!multi)
         {
-            _single = new Mutex(true, @"Global\SevilenMonitor.SingleInstance", out bool created);
+            _single = new Mutex(true, @"Global\SysMetra.SingleInstance", out bool created);
             if (!created)
             {
                 // Zaten çalışıyor: ikinci kopya açılmaz, çalışan kopyadan pencereyi göstermesi istenir (tepsiden çıkar).
-                try { using var ev = EventWaitHandle.OpenExisting(@"Global\SevilenMonitor.Show"); ev.Set(); } catch { }
+                try { using var ev = EventWaitHandle.OpenExisting(@"Global\SysMetra.Show"); ev.Set(); } catch { }
                 Shutdown(); return;
             }
-            _show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Global\SevilenMonitor.Show");
+            _show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Global\SysMetra.Show");
             var th = new Thread(() =>
             {
                 while (_show.WaitOne())
@@ -40,7 +40,7 @@ public partial class App : Application
         {
             try
             {
-                var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SevilenMonitor");
+                var dir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SysMetra");
                 System.IO.Directory.CreateDirectory(dir);
                 System.IO.File.AppendAllText(System.IO.Path.Combine(dir, "error.log"), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {ex.Exception}\r\n\r\n");
             }

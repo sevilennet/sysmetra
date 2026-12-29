@@ -1,26 +1,26 @@
-﻿# Kurulum dosyasını üretir:  dist\SevilenMonitor-Kurulum-<sürüm>.exe
+﻿# Kurulum dosyasını üretir:  dist\SysMetra-Kurulum-<sürüm>.exe
 #   1) dotnet publish  (kendi içinde .NET çalışma zamanı olan tek dosya, win-x64)
 #   2) IExpress ile kendi kendine açılan kurulum paketi
 param([string]$DotnetDir = "$env:USERPROFILE\.dotnet")
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $env:DOTNET_ROOT = $DotnetDir; $env:Path = "$DotnetDir;$env:Path"; $env:DOTNET_CLI_TELEMETRY_OPTOUT = 1
-$version = ([xml](Get-Content "$root\SevilenMonitor.csproj")).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+$version = ([xml](Get-Content "$root\SysMetra.csproj")).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 $pub  = "$root\dist\publish"
 $stage = "$root\dist\stage"
 Remove-Item $pub, $stage -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $pub, $stage | Out-Null
 
-dotnet publish "$root\SevilenMonitor.csproj" -c Release -r win-x64 --self-contained true `
+dotnet publish "$root\SysMetra.csproj" -c Release -r win-x64 --self-contained true `
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
     -p:DebugType=None -o $pub
 if ($LASTEXITCODE -ne 0) { throw "publish başarısız" }
 
-Copy-Item "$pub\SevilenMonitor.exe" $stage
+Copy-Item "$pub\SysMetra.exe" $stage
 Copy-Item "$PSScriptRoot\Install.ps1", "$PSScriptRoot\Uninstall.ps1", "$PSScriptRoot\setup.cmd" $stage
 Set-Content "$stage\VERSION" $version
 
-$outExe = "$root\dist\SevilenMonitor-Kurulum-$version.exe"
+$outExe = "$root\dist\SysMetra-Kurulum-$version.exe"
 Remove-Item $outExe -Force -ErrorAction SilentlyContinue
 $files = Get-ChildItem $stage -File
 $fileLines = ($files | ForEach-Object { "%FILE$([array]::IndexOf($files.Name, $_.Name))%=" }) -join "`r`n"
@@ -54,7 +54,7 @@ InstallPrompt=
 DisplayLicense=
 FinishMessage=
 TargetName=$outExe
-FriendlyName=Sevilen Monitor Kurulum $version
+FriendlyName=SysMetra Kurulum $version
 AppLaunched=cmd /c setup.cmd
 PostInstallCmd=<None>
 AdminQuietInstCmd=

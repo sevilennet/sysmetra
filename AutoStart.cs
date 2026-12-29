@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace SevilenMonitor;
+namespace SysMetra;
 
 /// <summary>
 /// Windows ile birlikte başlatma. Uygulama yönetici hakkı istediği için kayıt defteri "Run" yerine
@@ -8,7 +8,7 @@ namespace SevilenMonitor;
 /// </summary>
 public static class AutoStart
 {
-    private const string TaskName = "SevilenMonitor";
+    private const string TaskName = "SysMetra";
 
     private static (int code, string output) Run(string args)
     {

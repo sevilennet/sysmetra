@@ -10,8 +10,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
-    <AssemblyName>SevilenMonitor</AssemblyName>
-    <RootNamespace>SevilenMonitor</RootNamespace>
+    <AssemblyName>SysMetra</AssemblyName>
+    <RootNamespace>SysMetra</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Version>1.3.0</Version>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>

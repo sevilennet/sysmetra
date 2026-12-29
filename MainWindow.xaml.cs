@@ -9,10 +9,10 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
-using SevilenMonitor.Devices;
-using SevilenMonitor.Sensors;
+using SysMetra.Devices;
+using SysMetra.Sensors;
 
-namespace SevilenMonitor;
+namespace SysMetra;
 
 public class Observable : INotifyPropertyChanged
 {
@@ -40,7 +40,7 @@ public sealed class TileVm : Observable
     public string Value { get => _value; set => Set(ref _value, value); }
     public double Fraction { get => _fraction; set => Set(ref _fraction, value); }
     public string Sub { get => _sub; set => Set(ref _sub, value); }
-    public System.Collections.ObjectModel.ObservableCollection<SevilenMonitor.Sensors.TopApp> Top { get; } = new();
+    public System.Collections.ObjectModel.ObservableCollection<SysMetra.Sensors.TopApp> Top { get; } = new();
 }
 
 public sealed class DiskVm : Observable
@@ -71,7 +71,7 @@ public sealed class GroupVm : Observable
     public string Power { get => _power; set => Set(ref _power, value); }
     public double Fraction { get => _fraction; set => Set(ref _fraction, value); }
     public string Sub { get => _sub; set => Set(ref _sub, value); }
-    public System.Collections.ObjectModel.ObservableCollection<SevilenMonitor.Sensors.TopApp> Top { get; } = new();
+    public System.Collections.ObjectModel.ObservableCollection<SysMetra.Sensors.TopApp> Top { get; } = new();
 }
 
 public sealed class FanVm : Observable
@@ -110,7 +110,7 @@ public sealed class Settings
     public string CoolerId { get; set; }        // "AA88:8666" (varsayılan)
 
     private static string PathFile =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SevilenMonitor", "settings.json");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SysMetra", "settings.json");
 
     public static Settings Load()
     {
@@ -375,14 +375,14 @@ public partial class MainWindow : Window
         SetProcessWorkingSetSize(Process.GetCurrentProcess().Handle, (IntPtr)(-1), (IntPtr)(-1));
     }
 
-    private readonly SevilenMonitor.Sensors.ProcessStats _procStats = new();
+    private readonly SysMetra.Sensors.ProcessStats _procStats = new();
     private bool _topBusy;
     /// <summary>Pencere ekranda ve küçültülmemiş mi? Değilse arayüz işleri atlanır.</summary>
     private bool UiVisible => IsVisible && WindowState != WindowState.Minimized;
 
-    private void ApplyTop(SevilenMonitor.Sensors.TopApps r)
+    private void ApplyTop(SysMetra.Sensors.TopApps r)
     {
-        void Fill(ObservableCollection<SevilenMonitor.Sensors.TopApp> dst, List<SevilenMonitor.Sensors.TopApp> src)
+        void Fill(ObservableCollection<SysMetra.Sensors.TopApp> dst, List<SysMetra.Sensors.TopApp> src)
         {
             if (dst.Count == src.Count && dst.Zip(src).All(p => p.First == p.Second)) return;   // değişmediyse arayüzü uyandırma
             dst.Clear(); foreach (var x in src) dst.Add(x);
@@ -407,7 +407,7 @@ public partial class MainWindow : Window
         var menu = new System.Windows.Forms.ContextMenuStrip();
         menu.Items.Add(_miOpen); menu.Items.Add(_miExit);
 
-        _tray = new System.Windows.Forms.NotifyIcon { Icon = icon, Text = "Sevilen Monitor", ContextMenuStrip = menu, Visible = true };
+        _tray = new System.Windows.Forms.NotifyIcon { Icon = icon, Text = "SysMetra", ContextMenuStrip = menu, Visible = true };
         _tray.MouseClick += (_, e) => { if (e.Button == System.Windows.Forms.MouseButtons.Left) RestoreFromTray(); };
         Closed += (_, _) => { _tray.Visible = false; _tray.Dispose(); };
     }

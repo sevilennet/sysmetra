@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace SevilenMonitor.Sensors;
+namespace SysMetra.Sensors;
 
 /// <summary>
 /// En çok CPU, GPU ve RAM kullanan 3 uygulama (aynı adlı süreçler toplanır, ör. tarayıcı).

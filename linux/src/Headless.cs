@@ -1,7 +1,7 @@
-using SevilenMonitor.Devices;
-using SevilenMonitor.Sensors;
+using SysMetra.Devices;
+using SysMetra.Sensors;
 
-namespace SevilenMonitor;
+namespace SysMetra;
 
 /// <summary>Arayüzsüz çalışma: "--headless" (ekranlara veri gönderir) ve "--dump" (sensörleri yazdırır, çıkar).</summary>
 internal static class Headless

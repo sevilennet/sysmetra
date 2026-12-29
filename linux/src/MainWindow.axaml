@@ -1,13 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ui="clr-namespace:SevilenMonitor.UI"
-        xmlns:s="clr-namespace:SevilenMonitor.Sensors"
-        x:Class="SevilenMonitor.MainWindow"
+        xmlns:ui="clr-namespace:SysMetra.UI"
+        xmlns:s="clr-namespace:SysMetra.Sensors"
+        x:Class="SysMetra.MainWindow"
         x:DataType="ui:MainVm"
         x:CompileBindings="False"
-        Title="Sevilen Monitor" Width="1440" Height="940" MinWidth="1260" MinHeight="820"
+        Title="SysMetra" Width="1440" Height="940" MinWidth="1260" MinHeight="820"
         WindowStartupLocation="CenterScreen" Foreground="White"
-        Background="{StaticResource WindowBg}" Icon="avares://sevilen-monitor/Assets/icon-256.png">
+        Background="{StaticResource WindowBg}" Icon="avares://sysmetra/Assets/icon-256.png">
 
     <Grid>
         <!-- Aurora -->
@@ -35,7 +35,7 @@
             <!-- Üst çubuk -->
             <Grid Grid.Row="0" Margin="4,0,4,18" ColumnDefinitions="*,Auto">
                 <StackPanel>
-                    <TextBlock Text="Sevilen Monitor" FontSize="30" FontWeight="SemiBold"/>
+                    <TextBlock Text="SysMetra" FontSize="30" FontWeight="SemiBold"/>
                     <TextBlock Text="{Binding Subtitle}" FontSize="13" Margin="0,2,0,0" Foreground="{StaticResource Mist}" FlowDirection="LeftToRight"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">

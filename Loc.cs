@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Globalization;
 
-namespace SevilenMonitor;
+namespace SysMetra;
 
 /// <summary>
 /// Arayüz dilleri. NetSivo uygulamasındaki 16 dilin tamamı: tr, en, de, fr, es, it, pt, ru, ar, ja, ko,

@@ -4,7 +4,7 @@
 #pragma warning disable
 using System;
 
-namespace SevilenMonitor.Devices;
+namespace SysMetra.Devices;
 
 /// <summary>ClsMain'in ekranla ilgili alanları (ARC'deki statik durumun karşılığı).</summary>
 public sealed class ArcState
