@@ -1,0 +1,10 @@
+# SysMetra — kasa ve soğutucu ekranları (USB HID)
+# Oturumu açık kullanıcı, yönetici hakkı olmadan ekranlara yazabilir.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="5131", ATTRS{idProduct}=="2007", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="aa88", ATTRS{idProduct}=="8666", TAG+="uaccess"
+
+# Fan hızı (PWM): yalnızca "sysmetra" grubundaki kullanıcılar yazabilir.
+SUBSYSTEM=="hwmon", ATTR{name}=="nct67*|it86*|it87*|it88*|f718*|w836*", RUN+="/usr/bin/sh -c 'for f in /sys%p/pwm[0-9] /sys%p/pwm[0-9]_enable; do [ -e $$f ] && chgrp sysmetra $$f && chmod g+w $$f; done'"
+
+# İşlemci gücü (RAPL enerji sayacı): yalnızca "sysmetra" grubu okuyabilir.
+SUBSYSTEM=="powercap", KERNEL=="intel-rapl:0", RUN+="/usr/bin/sh -c 'chgrp sysmetra /sys%p/energy_uj && chmod g+r /sys%p/energy_uj'"

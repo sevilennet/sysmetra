@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -33,5 +33,11 @@
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Linux sürümü kendi projesinde derlenir -->
+    <Compile Remove="linux/**" />
+    <None Remove="linux/**" />
+    <Page Remove="linux/**" />
   </ItemGroup>
 </Project>

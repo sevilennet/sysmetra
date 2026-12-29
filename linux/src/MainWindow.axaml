@@ -1,0 +1,260 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:SysMetra.UI"
+        xmlns:s="clr-namespace:SysMetra.Sensors"
+        x:Class="SysMetra.MainWindow"
+        x:DataType="ui:MainVm"
+        x:CompileBindings="False"
+        Title="SysMetra" Width="1440" Height="940" MinWidth="1260" MinHeight="820"
+        WindowStartupLocation="CenterScreen" Foreground="White"
+        Background="{StaticResource WindowBg}" Icon="avares://sysmetra/Assets/icon-256.png">
+
+    <Grid>
+        <!-- Aurora -->
+        <Canvas Name="Aurora" IsHitTestVisible="False" ClipToBounds="True">
+            <Ellipse Classes="aurora1" Width="520" Height="520" Opacity="0.34" Canvas.Left="-120" Canvas.Top="-140">
+                <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FF8B5CFF" Offset="0"/><GradientStop Color="#008B5CFF" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+                <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+            </Ellipse>
+            <Ellipse Classes="aurora2" Width="460" Height="460" Opacity="0.30" Canvas.Left="760" Canvas.Top="40">
+                <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FF2F7BFF" Offset="0"/><GradientStop Color="#002F7BFF" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+                <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+            </Ellipse>
+            <Ellipse Classes="aurora3" Width="420" Height="420" Opacity="0.24" Canvas.Left="120" Canvas.Top="420">
+                <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FF19C9B6" Offset="0"/><GradientStop Color="#0019C9B6" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+                <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+            </Ellipse>
+            <Ellipse Classes="aurora4" Width="380" Height="380" Opacity="0.20" Canvas.Left="900" Canvas.Top="420">
+                <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFFF5C9A" Offset="0"/><GradientStop Color="#00FF5C9A" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+                <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+            </Ellipse>
+        </Canvas>
+
+        <Grid Name="Root" Margin="32,26,32,22" RowDefinitions="Auto,*,Auto,Auto">
+
+            <!-- Üst çubuk -->
+            <Grid Grid.Row="0" Margin="4,0,4,18" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                    <TextBlock Text="SysMetra" FontSize="30" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding Subtitle}" FontSize="13" Margin="0,2,0,0" Foreground="{StaticResource Mist}" FlowDirection="LeftToRight"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
+                    <Border Classes="pill">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="9" Height="9" Margin="0,0,8,0" VerticalAlignment="Center" Fill="{Binding SensorDot}"/>
+                            <TextBlock Text="{Binding SensorStatus}" FontSize="12.5" Foreground="{StaticResource Mist}"/>
+                        </StackPanel>
+                    </Border>
+                    <Button Classes="glassbtn" Width="36" Height="34" Padding="0" Click="AboutBtn_Click" ToolTip.Tip="{Binding L[about]}">
+                        <TextBlock Text="i" FontSize="15" FontWeight="SemiBold" FontStyle="Italic" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Button>
+                    <Button Name="LangBtn" Classes="glassbtn" Padding="14,7">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Name="FlagImg" Width="26" Height="17" Stretch="UniformToFill"/>
+                            <TextBlock Text="▾" FontSize="11" Margin="7,2,0,0" Foreground="{StaticResource Mist}"/>
+                        </StackPanel>
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <WrapPanel Name="LangPanel" Width="400"/>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Orta bölüm: kutucuklar + sağ sütun -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,350">
+                <ItemsControl ItemsSource="{Binding Tiles}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><UniformGrid Columns="3" Rows="2"/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.DataTemplates>
+                        <!-- CPU / GPU -->
+                        <DataTemplate DataType="ui:GroupVm">
+                            <Border Classes="glass" Margin="6" Padding="20,18">
+                                <Grid RowDefinitions="Auto,*,Auto,Auto">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="11" Height="11" CornerRadius="6" Background="{Binding Accent}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" Margin="0,0,10,0"/>
+                                        <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{StaticResource Fog}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="230"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" FlowDirection="LeftToRight">
+                                        <TextBlock Text="{Binding Usage}" FontSize="54" FontWeight="SemiBold"/>
+                                        <TextBlock Text="%" FontSize="22" Margin="6,0,0,10" VerticalAlignment="Bottom" Foreground="{StaticResource Mist}"/>
+                                        <TextBlock Text="{Binding UsageLabel}" FontSize="12" Margin="14,0,0,12" VerticalAlignment="Bottom" Foreground="{StaticResource Fog}"/>
+                                    </StackPanel>
+                                    <ProgressBar Grid.Row="2" Classes="bar" Value="{Binding Fraction}" Foreground="{Binding Accent}"/>
+                                    <StackPanel Grid.Row="3">
+                                        <Grid Margin="0,14,0,0" ColumnDefinitions="*,*" FlowDirection="LeftToRight">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Temp}" FontSize="26" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="°C" FontSize="13" Margin="4,0,0,4" VerticalAlignment="Bottom" Foreground="{StaticResource Mist}"/>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding TempLabel}" FontSize="11.5" Foreground="{StaticResource Fog}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Power}" FontSize="26" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="W" FontSize="13" Margin="4,0,0,4" VerticalAlignment="Bottom" Foreground="{StaticResource Mist}"/>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding PowerLabel}" FontSize="11.5" Foreground="{StaticResource Fog}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Sub}" FontSize="11.5" Margin="0,8,0,0" Foreground="{StaticResource Mist}" FlowDirection="LeftToRight"/>
+                                        <ItemsControl ItemsSource="{Binding Top}" Margin="0,6,0,0" FlowDirection="LeftToRight">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="s:TopApp">
+                                                    <Grid Margin="0,1,0,0" ColumnDefinitions="*,Auto">
+                                                        <TextBlock Text="{Binding Name}" FontSize="11.5" Foreground="{StaticResource Mist}" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="11.5" Margin="10,0,0,0" Foreground="{StaticResource Fog}"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                        <!-- Tekil kutu -->
+                        <DataTemplate DataType="ui:TileVm">
+                            <Border Classes="glass" Margin="6" Padding="16,16">
+                                <Grid RowDefinitions="Auto,*,Auto,Auto">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="10" Height="10" CornerRadius="5" Background="{Binding Accent}" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Title}" FontSize="13.5" Foreground="{StaticResource Mist}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" FlowDirection="LeftToRight">
+                                        <TextBlock Text="{Binding Value}" FontSize="32" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Unit}" FontSize="16" Margin="6,0,0,7" VerticalAlignment="Bottom" Foreground="{StaticResource Mist}"/>
+                                    </StackPanel>
+                                    <ProgressBar Grid.Row="2" Classes="bar" Value="{Binding Fraction}" Foreground="{Binding Accent}"/>
+                                    <StackPanel Grid.Row="3">
+                                        <TextBlock Text="{Binding Sub}" FontSize="11.5" Margin="0,9,0,0" Foreground="{StaticResource Fog}" TextTrimming="CharacterEllipsis"/>
+                                        <ItemsControl ItemsSource="{Binding Top}" Margin="0,6,0,0" FlowDirection="LeftToRight">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="s:TopApp">
+                                                    <Grid Margin="0,1,0,0" ColumnDefinitions="*,Auto">
+                                                        <TextBlock Text="{Binding Name}" FontSize="11.5" Foreground="{StaticResource Mist}" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="11.5" Margin="10,0,0,0" Foreground="{StaticResource Fog}"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.DataTemplates>
+                </ItemsControl>
+
+                <!-- Sağ sütun: fanlar/pompa ve diskler -->
+                <Grid Grid.Column="1" RowDefinitions="Auto,*">
+                    <Border Grid.Row="0" Classes="glass" Margin="6" Padding="18,14">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <Border Width="10" Height="10" CornerRadius="5" Background="{StaticResource AzureBrush}" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding L[fans_title]}" FontSize="15" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <WrapPanel Margin="0,0,0,8" IsVisible="{Binding FanControlVisible}">
+                                <RadioButton Classes="chip" GroupName="fm" Content="{Binding L[mode_auto]}" IsChecked="{Binding FanAuto}"/>
+                                <RadioButton Classes="chip" GroupName="fm" Content="{Binding L[fan_manual]}" IsChecked="{Binding FanManual}"/>
+                                <RadioButton Classes="chip" GroupName="fm" Content="{Binding L[fan_turbo]}" IsChecked="{Binding FanTurbo}"/>
+                            </WrapPanel>
+                            <ItemsControl ItemsSource="{Binding Fans}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="ui:FanVm">
+                                        <Grid Margin="0,2,0,2" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="{Binding Name}" FontSize="12.5" Foreground="{StaticResource Mist}" TextTrimming="CharacterEllipsis"
+                                                       Cursor="Hand" DoubleTapped="FanName_DoubleTapped" ToolTip.Tip="Çift tıkla: ad ver / Double-click: rename"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="13" FontWeight="SemiBold" Margin="10,0,0,0"
+                                                       Foreground="{Binding ValueBrush}" FlowDirection="LeftToRight"/>
+                                            <Grid Grid.Row="1" Grid.ColumnSpan="2" IsVisible="{Binding SliderVisible}" ColumnDefinitions="*,48" FlowDirection="LeftToRight" Margin="0,0,0,4">
+                                                <Slider Minimum="35" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding Pct, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding PctText}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource Mist}"/>
+                                            </Grid>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{Binding FansNote}" FontSize="11" Margin="0,6,0,0" Foreground="{StaticResource Fog}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Classes="glass" Margin="6" Padding="18,16">
+                        <Grid RowDefinitions="Auto,*">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <Border Width="10" Height="10" CornerRadius="5" Background="{StaticResource TealBrush}" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding L[disks]}" FontSize="15" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Disks}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="ui:DiskVm">
+                                            <Border Background="#12FFFFFF" CornerRadius="12" Padding="11,7" Margin="0,0,0,6">
+                                                <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+                                                    <StackPanel FlowDirection="LeftToRight">
+                                                        <TextBlock Text="{Binding Brand}" FontSize="11.5" Foreground="{StaticResource Mist}"/>
+                                                        <TextBlock Text="{Binding Model}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Temp}" FontSize="20" FontWeight="SemiBold" Foreground="{Binding TempBrush}"
+                                                               VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                                                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0" Classes="bar" Value="{Binding Used}" Foreground="{StaticResource AzureBrush}"/>
+                                                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Usage}" FontSize="11.5" Margin="0,5,0,0" Foreground="{StaticResource Mist}"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- Ekranlar -->
+            <Grid Grid.Row="2" Margin="0,10,0,0" ColumnDefinitions="*,*">
+                <Border Classes="glass" Margin="6" Padding="22,18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="10" Height="10" Margin="0,0,9,0" VerticalAlignment="Center" Fill="{Binding CaseDot}"/>
+                            <TextBlock Text="{Binding L[case_display]}" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding CaseStatus}" Margin="12,2,0,0" FontSize="12.5" Foreground="{StaticResource Mist}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding L[case_desc]}" FontSize="12" Margin="19,3,0,12" Foreground="{StaticResource Fog}"/>
+                        <WrapPanel>
+                            <RadioButton Classes="chip" GroupName="m" Content="{Binding L[mode_auto]}" IsChecked="{Binding ModeAuto}"/>
+                            <RadioButton Classes="chip" GroupName="m" Content="{Binding L[mode_temp]}" IsChecked="{Binding ModeTemp}"/>
+                            <RadioButton Classes="chip" GroupName="m" Content="{Binding L[mode_usage]}" IsChecked="{Binding ModeUsage}"/>
+                            <ToggleSwitch IsChecked="{Binding Fahrenheit}" Content="°F" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Classes="glass" Margin="6" Padding="22,18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="10" Height="10" Margin="0,0,9,0" VerticalAlignment="Center" Fill="{Binding CoolerDot}"/>
+                            <TextBlock Text="{Binding L[cooler_display]}" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding CoolerStatus}" Margin="12,2,0,0" FontSize="12.5" Foreground="{StaticResource Mist}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding L[cooler_desc]}" FontSize="12" Margin="19,3,0,12" Foreground="{StaticResource Fog}"/>
+                        <TextBlock Text="{Binding CoolerLine}" FontSize="12.5" Foreground="{StaticResource Mist}" FlowDirection="LeftToRight" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Alt şerit -->
+            <Border Grid.Row="3" Classes="glass" Margin="6,8,6,0" Padding="22,10" CornerRadius="18">
+                <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
+                    <ToggleSwitch Grid.Column="0" IsChecked="{Binding SendEnabled}" Content="{Binding L[send_switch]}"/>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoStartEnabled}" Content="{Binding L[autostart_switch]}" Margin="34,0,0,0"/>
+                    <ToggleSwitch Grid.Column="2" IsChecked="{Binding StartInTray}" Content="{Binding L[tray_switch]}" Margin="34,0,0,0"/>
+                    <TextBlock Grid.Column="3" Text="{Binding Banner}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12.5"
+                               Foreground="{Binding BannerBrush}" TextAlignment="Right" TextWrapping="Wrap" Margin="24,0,0,0"/>
+                    <Button Grid.Column="4" Classes="primary" Margin="14,0,0,0" IsVisible="{Binding PermButtonVisible}"
+                            Content="{Binding L[perm_button]}" Click="PermBtn_Click" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

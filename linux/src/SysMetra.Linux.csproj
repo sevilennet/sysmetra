@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>sysmetra</AssemblyName>
+    <RootNamespace>SysMetra</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>SysMetra</Product>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ApplicationIcon>../../Assets/app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+  </ItemGroup>
+
+  <!-- Windows sürümüyle ortak kod: ekran protokolü ve 16 dil -->
+  <ItemGroup>
+    <Compile Include="../../Devices/ArcEncoder.cs" Link="Shared/ArcEncoder.cs" />
+    <Compile Include="../../Loc.cs" Link="Shared/Loc.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="../../Assets/flags/*.png" Link="Assets/flags/%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../../Assets/icon-256.png" Link="Assets/icon-256.png" />
+  </ItemGroup>
+</Project>

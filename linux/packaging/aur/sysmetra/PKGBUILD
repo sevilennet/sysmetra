@@ -1,0 +1,44 @@
+# Maintainer: sevilennet <sevilennet at users dot noreply dot github dot com>
+pkgname=sysmetra
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Drive USB case and CPU cooler LCD screens (5131:2007, AA88:8666), watch sensors and control fans"
+arch=('x86_64')
+url="https://github.com/sevilennet/sysmetra"
+license=('GPL-3.0-or-later')
+depends=('fontconfig' 'libx11' 'libice' 'libsm' 'icu' 'polkit' 'hicolor-icon-theme')
+makedepends=('dotnet-sdk>=10.0' 'git')
+optdepends=('nvidia-utils: NVIDIA GPU sensors')
+conflicts=('sysmetra-bin')
+options=('!strip' '!debug')
+install=sysmetra.install
+source=("sysmetra::git+$url.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+build() {
+  cd sysmetra/linux/src
+  export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+  dotnet publish -c Release -r linux-x64 --self-contained \
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none \
+    -o "$srcdir/out"
+}
+
+package() {
+  cd sysmetra/linux
+  cp "$srcdir/out/sysmetra" .
+  cp ../LICENSE .
+  ICON=../Assets/icon-256.png
+  install -Dm755 sysmetra "$pkgdir/usr/lib/sysmetra/sysmetra"
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/lib/sysmetra/sysmetra "$pkgdir/usr/bin/sysmetra"
+  install -Dm644 packaging/70-sysmetra.rules "$pkgdir/usr/lib/udev/rules.d/70-sysmetra.rules"
+  install -Dm644 packaging/sysmetra-modules.conf "$pkgdir/usr/lib/modules-load.d/sysmetra.conf"
+  install -Dm644 packaging/sysmetra.sysusers "$pkgdir/usr/lib/sysusers.d/sysmetra.conf"
+  # Programdaki "İzinleri kur" düğmesi bu betiği pkexec ile çalıştırır (kullanıcıyı gruba ekler)
+  install -Dm755 packaging/sysmetra-setup "$pkgdir/usr/lib/sysmetra/sysmetra-setup"
+  install -Dm644 -t "$pkgdir/usr/lib/sysmetra" packaging/70-sysmetra.rules packaging/sysmetra-modules.conf packaging/sysmetra.sysusers
+  install -Dm644 packaging/io.github.sevilennet.SysMetra.desktop "$pkgdir/usr/share/applications/io.github.sevilennet.SysMetra.desktop"
+  install -Dm644 packaging/io.github.sevilennet.SysMetra.metainfo.xml "$pkgdir/usr/share/metainfo/io.github.sevilennet.SysMetra.metainfo.xml"
+  install -Dm644 "$ICON" "$pkgdir/usr/share/icons/hicolor/256x256/apps/io.github.sevilennet.SysMetra.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

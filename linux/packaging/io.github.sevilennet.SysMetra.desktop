@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=SysMetra
+GenericName=Hardware Monitor
+GenericName[tr]=Donanım İzleyici
+Comment=Case & cooler display driver, sensors and fan control
+Comment[tr]=Kasa ve soğutucu ekranı, sensörler ve fan kontrolü
+Exec=sysmetra
+Icon=io.github.sevilennet.SysMetra
+Terminal=false
+Categories=System;Monitor;
+Keywords=temperature;fan;cpu;gpu;lcd;sıcaklık;
+StartupWMClass=sysmetra
