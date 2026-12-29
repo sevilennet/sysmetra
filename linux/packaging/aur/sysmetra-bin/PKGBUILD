@@ -13,7 +13,7 @@ conflicts=('sysmetra')
 options=('!strip' '!debug')
 install=sysmetra.install
 source=("$url/releases/download/v$pkgver/sysmetra-$pkgver-linux-x64.tar.gz")
-sha256sums=('430346a3402524da1faed98717460e2069d5fd4caf3fd9ce66598d0228a0a5af')
+sha256sums=('b76a937f00283729c1586fd12d02fe074bab0a1c4fe7660e5459d20d00a3b60d')
 
 package() {
   cd "sysmetra-$pkgver"

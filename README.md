@@ -1,6 +1,6 @@
 ﻿# SysMetra
 
-**İndir / Download:** [Releases](https://github.com/sevilennet/sysmetra/releases/latest) · Web: <https://sevilen.net/software/SysMetra/> · Linux sürümü / Linux version: [linux/README.md](linux/README.md) · Lisans: GPL-3.0
+**İndir / Download:** [Releases](https://github.com/sevilennet/sysmetra/releases) · Web: <https://sevilen.net/software/SysMetra/> · Linux sürümü / Linux version: [linux/README.md](linux/README.md) · Lisans: GPL-3.0
 
 Bilgisayar kasası ve işlemci soğutucusu ekranlarını tek programdan yöneten, sistem izleme paneli olan Windows uygulaması (.NET 8, WPF). Windows 10 (1809+) ve Windows 11 hedeflenir; Windows 10 henüz gerçek cihazda denenmedi.
 
